@@ -50,13 +50,8 @@ section{display:flex;flex-direction:column;gap:16px}
 #ftSvg:active{cursor:grabbing}
 #ftSvg .cb{fill:var(--plastic);stroke:var(--plastic);stroke-width:1}
 #ftSvg .s0{fill:var(--sW)}#ftSvg .s1{fill:var(--sR)}#ftSvg .s2{fill:var(--sG)}#ftSvg .s3{fill:var(--sY)}#ftSvg .s4{fill:var(--sO)}#ftSvg .s5{fill:var(--sB)}
-#ftSvg .hf,#ftSvg .hw,#ftSvg .ha,#ftSvg .hl{stroke-linecap:round;stroke-linejoin:round}
-#ftSvg .hf{stroke:var(--hand);fill:var(--hand)}
-#ftSvg .hw{stroke:var(--hand-wrist);fill:var(--hand-wrist)}
-#ftSvg .ha{stroke:var(--accent);fill:var(--accent)}
-#ftSvg .hl{stroke:var(--hand-line);fill:var(--hand-line)}
-#ftSvg .front{opacity:.62}
-#ftSvg.solid .front{opacity:1}
+#ftSvg .hf,#ftSvg .hw,#ftSvg .ha,#ftSvg .hl,#ftSvg .hh{stroke-linecap:round;stroke-linejoin:round}
+#ftSvg.clear .front{opacity:.5}
 #ftSvg .arr line{stroke:var(--mod);stroke-width:4;stroke-linecap:round}
 #ftSvg .arr polygon{fill:var(--mod)}
 .stagecap{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
@@ -153,7 +148,7 @@ ol.src{margin:0;padding-left:22px;font-size:13px;color:var(--muted);display:flex
       <div class="row">
         <label class="small">Speed <select id="ftSpeed" title="Speed of the moves"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
         <label class="small">View <select id="ftView" title="Where the camera looks from"><option value="front" selected>Front</option><option value="iso">Front right</option><option value="back">Back</option><option value="under">Under</option></select></label>
-        <label class="small row" title="See the cube through the hands in front of it"><input type="checkbox" id="ftGhost" checked> Ghost hands</label>
+        <label class="small row" title="See the cube through the hands in front of it"><input type="checkbox" id="ftClear"> See-through hands</label>
       </div>
       <p class="small muted" id="ftGrip"></p>
       <div class="legend"><span><i style="background:var(--accent)"></i>finger that turns</span><span><i style="background:var(--hand-wrist)"></i>wrist turn</span><span><i style="background:var(--mod)"></i>push direction</span></div>
@@ -269,7 +264,7 @@ U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1])
       <div><span class="k">5</span><i style="background:var(--sB)"></i>Lab</div>
       <div><span class="k">6</span><i style="background:var(--sR)"></i>Reference</div>
     </div>
-    <div class="mstage"><span class="big">The stage: the player cube with the hands on it</span><span>The hands are a layer of the player, drawn through <span class="mono">under</span> and <span class="mono">over</span>. The action bar gains Hands (on here, a chip elsewhere), Ghost and the hand size. The step badge names the trick: "U · right index".</span><span class="small">A smart cube's turns play the hands as you turn. A drill that is wrong shows the trick it expected.</span></div>
+    <div class="mstage"><span class="big">The stage: the player cube with the hands on it</span><span>The hands are a layer of the player, drawn through <span class="mono">under</span> and <span class="mono">over</span>. The action bar gains Hands (on here, a chip elsewhere), See-through and the hand size. The step badge names the trick: "U · right index".</span><span class="small">A smart cube's turns play the hands as you turn. A drill that is wrong shows the trick it expected.</span></div>
     <div class="msheets">
       <div class="msheet"><b>Tricks</b><span class="muted">The table above as a list: Grips, Faces, Doubles, Slices, Triggers. Each has Not started, Learning or Learned (<span class="mono">ft-&lt;id&gt;</span> in the case status map). A click plays it.</span></div>
       <div class="msheet"><b>Drill</b><span class="muted">The drill in use: the target, the count, Start, the metronome with its BPM, Next drill.</span></div>
@@ -294,7 +289,7 @@ U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1])
     <div class="card"><h3>Saved data</h3><ul class="tight small">
       <li><span class="mono">cw:ftStatus</span> through the shared case status, <span class="mono">ft-U</span>, <span class="mono">ft-sexy</span>.</li>
       <li><span class="mono">cw:ftDrills</span>: each drill run, with its count, time, BPM and, from a smart cube, the per-move times.</li>
-      <li><span class="mono">cw:ftHands</span>: Ghost, hand size, left-handed.</li>
+      <li><span class="mono">cw:ftHands</span>: See-through, hand size, left-handed.</li>
       <li>Times go to <span class="mono">cw:times</span> under a <span class="mono">ft</span> scope, so the timer shows them.</li></ul></div>
   </div>
 </section>
@@ -312,13 +307,13 @@ U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1])
 </section>
 
 <section aria-labelledby="dec">
-  <div class="head"><span class="lbl">Decisions</span><h2 id="dec">For you to decide</h2></div>
+  <div class="head"><span class="lbl">Decisions</span><h2 id="dec">Decided, and one still open</h2></div>
   <div class="qa">
-    <div class="q"><b>Where on the rail, and what name?</b><span class="rec"><b>Recommended:</b> "Fingers", key 4, orange. The other option is to add it as key 6 so that Lab and Reference keep their keys.</span></div>
-    <div class="q"><b>What should the hands look like?</b><span class="rec"><b>Recommended:</b> neutral ghost hands in the chrome's gray, not skin. They read the same in both themes, and they leave no skin tone to pick. They can go solid for a close look.</span></div>
-    <div class="q"><b>Should fingering be automatic or curated?</b><span class="rec"><b>Recommended:</b> automatic by default, with a <span class="mono">fing</span> override on an algorithm in <span class="mono">js/algs.js</span> where the search picks a fingering cubers do not use.</span></div>
-    <div class="q"><b>Show the hands outside Fingers?</b><span class="rec"><b>Recommended:</b> a Hands chip on the cube box. It is off by default on Cross and F2L, where hands would cover the pieces. In the Reference details it is a view.</span></div>
-    <div class="q"><b>Should footage come first?</b><span class="rec"><b>Recommended:</b> ship phase 1 on the anatomy-based poses, and record your hand-cam clips alongside it. The engine takes the calibrated values with no change of shape.</span></div>
+    <div class="q"><b>Where on the rail, and what name?</b><span class="rec"><b>Decided:</b> "Fingers", key 4, orange. Lab moves to key 5 and Reference to key 6.</span></div>
+    <div class="q"><b>What should the hands look like?</b><span class="rec"><b>Decided:</b> gray and solid, not skin. A near part is lighter than a far part, and the forearm fades out. A See-through switch, off by default, shows the cube through the hands in front of it.</span></div>
+    <div class="q"><b>Should fingering be automatic or curated?</b><span class="rec"><b>Decided:</b> automatic, with a <span class="mono">fing</span> override on an algorithm in <span class="mono">js/algs.js</span> where the search picks a fingering cubers do not use.</span></div>
+    <div class="q"><b>Where does the footage come from?</b><span class="rec"><b>Decided:</b> you record none. Calibration uses the four tutorial videos in <span class="mono">reference-videos/</span>.</span></div>
+    <div class="q"><b>Show the hands outside Fingers?</b><span class="rec"><b>Still open. Recommended:</b> a Hands chip on the cube box. It is off by default on Cross and F2L, where hands would cover the pieces. In the Reference details it is a view.</span></div>
   </div>
 </section>
 

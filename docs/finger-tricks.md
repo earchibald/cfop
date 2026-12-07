@@ -122,10 +122,10 @@ There are five pure modules, with no DOM. They follow the style and the axes of 
 
 ## The Fingers tab
 
-- **On the rail.** CFOP gets a section, Fingers, at key 4, after OLL · PLL and before Lab (5) and Reference (6). Its sticker is orange: the Solve tab left orange free in 1.63, and orange already means "a drill" in `docs/design-language.md`. The other choice is key 6, so that Lab and Reference keep their keys.
+- **On the rail.** CFOP gets a section, Fingers, at key 4, after OLL · PLL and before Lab (5) and Reference (6). Its sticker is orange: the Solve tab left orange free in 1.63, and orange already means "a drill" in `docs/design-language.md`.
 - **Stage view.**
   - **The stage:** the player cube with the hands, drawn through `under` and `over`.
-  - **The action bar** gains Hands, Ghost and the hand size.
+  - **The action bar** gains Hands, See-through and the hand size.
   - **The step badge** names the trick ("U · right index").
   - **A smart cube's turns** play the hands as the user turns.
 - **Sheets.**
@@ -145,7 +145,7 @@ There are five pure modules, with no DOM. They follow the style and the axes of 
 - **Smart cube.**
   - **Grading:** move times come from the GAN messages the page reads already. Drills grade timing, not fingering: the cube cannot tell which finger turned it, and the UI says so.
   - **Regrips:** detecting them from the gyro (the body turns with no move) needs a lab experiment first.
-- **Data.** `cw:ftDrills` holds each run: the count, the time, the BPM and the move times. `cw:ftHands` holds Ghost, the hand size and left-handed. Times go in `cw:times` under an `ft` scope.
+- **Data.** `cw:ftDrills` holds each run: the count, the time, the BPM and the move times. `cw:ftHands` holds See-through, the hand size and left-handed. Times go in `cw:times` under an `ft` scope.
 
 ## Build plan
 
@@ -158,13 +158,18 @@ There are five pure modules, with no DOM. They follow the style and the axes of 
 3. Smart cube grading and Your turning. A lab experiment on regrip detection.
 4. Calibration from footage, the hand-size slider, left-handed mirroring.
 
-## Open decisions
+## Decisions
 
-- **The name and the key:** "Fingers" at key 4 is recommended; key 6 is the alternative.
-- **What the hands look like:** recommended: neutral ghost hands in the chrome's gray, not skin. They read in both themes and leave no skin tone to pick.
-- **Automatic or curated fingering:** recommended: automatic by default, with a `fing` override on an algorithm in `js/algs.js` where the search picks a fingering cubers do not use.
+The owner decided these on 2026-12-07:
+
+- **The name and the key:** "Fingers" at key 4. Lab moves to 5 and Reference to 6.
+- **What the hands look like:** gray and solid, not skin. A near part is lighter than a far part, each finger has a soft light stripe, and the forearm fades out. A See-through switch (off by default) shows the cube through the hands in front of it.
+- **Fingering:** automatic, with a `fing` override on an algorithm in `js/algs.js` where the search picks a fingering cubers do not use.
+- **Footage:** the owner records none. Calibration uses the tutorial videos in `reference-videos/` of the main checkout (not in git).
+
+Still open:
+
 - **Hands outside Fingers:** a chip on the cube box, off by default on Cross and F2L, and a view in the details.
-- **When to record footage:** alongside phase 1. The engine takes calibrated values with no change of shape.
 
 ## Sources
 

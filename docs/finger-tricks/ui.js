@@ -1,4 +1,4 @@
-// The prototype's stage: presets, play, step, speed, view, ghost hands, drag to look around.
+// The prototype's stage: presets, play, step, speed, view, see-through hands, drag to look around.
 'use strict';
 (function(){
 const $=s=>document.querySelector(s);
@@ -14,7 +14,7 @@ const PRESETS=[
   {id:'tperm',name:'T perm',alg:"R U R' U' R' F R2 U' R' U' R U R' F'"}];
 const VIEWS={front:{yaw:-12,pitch:20},iso:{yaw:-32,pitch:28},back:{yaw:-150,pitch:22},under:{yaw:-20,pitch:-38}};
 const FINGER_ABBR={thumb:'T',index:'I',middle:'M',ring:'R',pinky:'P'};
-const S={rig:null,prog:null,t:0,playing:true,speed:1,view:{...VIEWS.front},ghost:true,last:0,preset:'sexy',alg:"R U R' U'"};
+const S={rig:null,prog:null,t:0,playing:true,speed:1,view:{...VIEWS.front},clear:false,last:0,preset:'sexy',alg:"R U R' U'"};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parser=new DOMParser();
 // A grip's name: the hand's turn from home, in quarters about its own face.
@@ -33,7 +33,7 @@ function draw(){const fr=frameAt(S.rig,S.prog,S.t),svg=$('#ftSvg');
   // the scene is made here from numbers and class names alone
   const doc=parser.parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${renderScene(fr,S.view,{scale:50,cx:300,cy:236})}</svg>`,'image/svg+xml');
   svg.replaceChildren(...doc.documentElement.childNodes);
-  svg.classList.toggle('solid',!S.ghost);
+  svg.classList.toggle('clear',S.clear);
   $('#ftSay').textContent=fr.say||(S.prog.steps.length>1?' ':'Home grip: thumbs on the front, index fingers on top, middle and ring fingers on the back, pinkies under the cube.');
   const cur=S.prog.steps.indexOf(fr.step);document.querySelectorAll('#ftMoves .mtile').forEach(b=>b.classList.toggle('on',+b.dataset.i===cur&&fr.step.kind!=='end'));}
 function syncPlay(){const b=$('#ftPlay');b.textContent=S.playing?'Pause':'Play';b.setAttribute('aria-pressed',String(S.playing));}
@@ -54,7 +54,7 @@ function init(){S.rig=makeRig();
   $('#ftMoves').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const st=S.prog.steps[+b.dataset.i];S.playing=false;syncPlay();S.t=st.t0+st.dur*0.55;draw();});
   $('#ftSpeed').addEventListener('change',e=>{S.speed=+e.target.value;});
   $('#ftView').addEventListener('change',e=>{S.view={...VIEWS[e.target.value]};draw();});
-  $('#ftGhost').addEventListener('change',e=>{S.ghost=e.target.checked;draw();});
+  $('#ftClear').addEventListener('change',e=>{S.clear=e.target.checked;draw();});
   // drag to look around; a double click puts the view back
   const svg=$('#ftSvg');let drag=null;
   svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,v:{...S.view}};svg.setPointerCapture(e.pointerId);});

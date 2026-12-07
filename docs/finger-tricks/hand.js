@@ -12,6 +12,6 @@ function buildHand(side,F,targets,active,elbow){const out={digits:{},active},M=s
   out.palm=[at(6,-24,-1),digitBase('pinky',F),digitBase('ring',F),digitBase('middle',F),digitBase('index',F),
     V.lerp(th.pts[1],digitBase('index',F),0.4),th.pts[1],th.pts[0],at(6,18,3)].map(M);
   const w0=at(0,-3,-3),toE=elbow?V.norm(V.sub(elbow,w0)):V.mul(F.a,-1);
-  out.arm=[w0,V.add(w0,V.mul(toE,50*MM))].map(M);out.armR=23*MM;
+  out.arm=[w0,V.add(w0,V.mul(toE,105*MM))].map(M);out.armR=24*MM;
   out.n=M(F.n);
   return out;}
