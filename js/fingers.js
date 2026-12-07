@@ -33,11 +33,11 @@ const FT_GROUPS=[
     {id:'td',name:'Thumb on the bottom',alg:'',start:{R:1,L:0},say:'Put your right thumb under the cube and your right fingers on top. An R from here ends in home grip.'},
     {id:'regrip',name:'Regrip',alg:'R R R',start:{R:0,L:0},say:'A hand that cannot turn farther lets go and goes back to home grip. A regrip costs more time than a turn. Good fingering keeps regrips rare.'}]],
   ['Wrist turns: R and L',[{id:'R',alg:'R'},{id:'Rp',alg:"R'"},{id:'R2',alg:'R2'},{id:'L',alg:'L'},{id:'Lp',alg:"L'"},{id:'L2',alg:'L2'}]],
-  ["Top flicks: U and U'",[{id:'U',alg:'U'},{id:'Up',alg:"U'"}]],
-  ['Front and bottom: F and D',[{id:'F',alg:'F'},{id:'Fp',alg:"F'"},{id:'F2',alg:'F2'},{id:'D',alg:'D'},{id:'Dp',alg:"D'"},{id:'D2',alg:'D2'}]],
+  ["Top flicks: U, U' and U2",[{id:'U',alg:'U'},{id:'Up',alg:"U'"},{id:'U2',alg:'U2'}]],
+  ['Front, bottom and back: F, D and B',[{id:'F',alg:'F'},{id:'Fp',alg:"F'"},{id:'F2',alg:'F2'},{id:'D',alg:'D'},{id:'Dp',alg:"D'"},{id:'D2',alg:'D2'},{id:'B',alg:'B'},{id:'Bp',alg:"B'"},{id:'B2',alg:'B2'}]],
   ['Triggers',[{id:'sexy',name:'Sexy move',alg:"R U R' U'"},{id:'lsexy',name:'Left sexy move',alg:"L' U' L U"},{id:'sledge',name:'Sledgehammer',alg:"R' F R F'"},{id:'lsledge',name:'Left sledgehammer',alg:"L F' L' F"},
     {id:'sune',name:'Sune',alg:"R U R' U R U2 R'"},{id:'lsune',name:'Left Sune',alg:"L' U' L U' L' U2 L"},{id:'antisune',name:'Antisune',alg:"R U2 R' U' R U' R'"},{id:'lantisune',name:'Left Antisune',alg:"L' U2 L U L' U L"}]],
-  ['Double flicks and the middle slice',[{id:'U2',alg:'U2'},{id:'Mp',alg:"M'"},{id:'M2',alg:'M2'}]]];
+  ["The middle slice: M, M' and M2",[{id:'M',alg:'M'},{id:'Mp',alg:"M'"},{id:'M2',alg:'M2'}]]];
 const FT_TRICKS=FT_GROUPS.flatMap(g=>g[1]);for(const t of FT_TRICKS)if(!t.name)t.name=t.alg;
 // The drills. kind: 'count' (secs seconds, you count), 'time' (a clock you stop), 'beat' (the metronome).
 // vars: [label, the moves the hands show]. unit: what a count is.

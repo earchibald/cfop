@@ -43,8 +43,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   press('t');assert.ok($('#cube').classList.contains('ftclear')&&$('#ftClearBtn').getAttribute('aria-pressed')==='true','T: see-through');press('t');assert.ok(!$('#cube').classList.contains('ftclear'),'and solid again');
   hb.click();assert.ok(!/class="hand /.test(pic())&&$('#ftTrainer').hidden,'Hands off: the cube alone');assert.strictEqual($('#cube').getAttribute('viewBox'),'0 0 400 360');hb.click();assert.ok(/class="hand /.test(pic()),'on again');
   // ---- the tricks ----
-  assert.strictEqual(run('FT_TRICKS.length'),28,'28 tricks');assert.strictEqual($$('#ftList .ft-grp').length,6,'in six groups');assert.strictEqual($$('#ftList .ft-row').length,28);
-  assert.ok(/0 of 28 learned/.test($('#ftCount').textContent));assert.ok(/Next in order: Home grip/.test($('#ftNextUp').textContent));
+  assert.strictEqual(run('FT_TRICKS.length'),32,'32 tricks');assert.strictEqual($$('#ftList .ft-grp').length,6,'in six groups');assert.strictEqual($$('#ftList .ft-row').length,32);
+  assert.ok(/0 of 32 learned/.test($('#ftCount').textContent));assert.ok(/Next in order: Home grip/.test($('#ftNextUp').textContent));
   assert.strictEqual($('#ftName').textContent,'Home grip','the tab opens on Home grip');assert.ok(/thumbs on the front/.test($('#ftSay').textContent),'with its words');
   assert.strictEqual(run('seqState.moves.length'),0);assert.ok(/^Fingers: /.test(run('seqState.drill')),'as a drill of its own');
   const pick=id=>$(`#ftList .ft-row[data-ft="${id}"] .ft-pick`).click();
@@ -62,7 +62,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   pick('regrip');run('ftPlay(false)');assert.ok($('#ftMoves .ft-tile.rg'),'the regrip trick shows a regrip');
   // status
   pick('R');run('ftPlay(false)');$('#ftStatus .stbtn').click();assert.strictEqual(run('llState.status["ft-R"]'),'learning','the status of a trick');
-  $('#ftStatus .stbtn').click();assert.ok(/1 of 28 learned/.test($('#ftCount').textContent),'counted when learned');assert.ok(/1 of 6/.test($$('#ftList .ft-grp summary')[1].textContent));
+  $('#ftStatus .stbtn').click();assert.ok(/1 of 32 learned/.test($('#ftCount').textContent),'counted when learned');assert.ok(/1 of 6/.test($$('#ftList .ft-grp summary')[1].textContent));
   // the scramble is kept
   press('1',{code:'Digit1'});await sleep(30);assert.strictEqual(d.body.dataset.tab,'cross');assert.strictEqual(run('seqState.moves.join(" ")').slice(0,scr.length),scr,'the scramble comes back on another tab');
   assert.ok(!/class="hand /.test(pic()),'and the hands go');assert.strictEqual(run('view.yaw'),run('VIEW_CAMS[store.get("cubeView","iso")]?VIEW_CAMS[store.get("cubeView","iso")].yaw:-32'),'the camera goes home');

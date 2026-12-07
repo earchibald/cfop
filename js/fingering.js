@@ -41,6 +41,11 @@ const RIGHT={
   F:  [{kind:'push',digit:'index',at:EDGE([1.05,1.5,1.5],[0,1,0.6]),follow:0.5,say:'Right index pushes the top right of the front layer down.'}],
   F2: [{kind:'double',digits:['index','middle'],at:EDGE([1.05,1.5,1.5],[0,1,0.6]),at2:EDGE([1.5,1.0,1.3],[1,0.5,0.4]),follow:0.5,follow2:0.28,say:'Right index pushes the top right of the front layer down, then the right middle finger pushes it on.'}],
   "F'":[{kind:'push',digit:'thumb',at:EDGE([1.05,-1.0,1.5],[0,-0.2,1]),follow:0.5,cost:0.2,say:'Right thumb pushes the bottom right of the front layer up.'}],
+  // B: the index, on the right side of the back layer's top corner, pushes it over to the left. B' with the
+  // right hand: the ring finger does the same at the bottom corner. The left hand's mirror: its index for B'.
+  B:  [{kind:'push',digit:'index',at:EDGE([1.5,1.0,-1.3],[1,0.3,-0.2]),follow:0.45,say:'Right index pushes the top right of the back layer to the left.'}],
+  "B'":[{kind:'push',digit:'ring',at:EDGE([1.5,-1.0,-1.3],[1,-0.3,-0.2]),follow:0.4,cost:0.3,say:'Right ring finger pushes the bottom right of the back layer to the left.'}],
+  B2: [{kind:'double',digits:['index','middle'],at:EDGE([1.5,1.0,-1.3],[1,0.3,-0.2]),at2:EDGE([1.5,0.5,-1.3],[1,0.1,-0.2]),follow:0.45,follow2:0.28,say:'Right index pushes the top right of the back layer to the left, then the right middle finger pushes it on.'}],
   // M': the ring finger pulls the bottom of the middle slice toward you. M2: the ring, then the middle finger.
   "M'":[{kind:'flick',digit:'ring',at:EDGE([0.5,-1.15,-1.5],[0,-0.35,-1]),follow:0.25,say:'Right ring finger pushes the back of the middle slice down.'}],
   M2: [{kind:'double',digits:['ring','middle'],at:EDGE([0.5,-1.15,-1.5],[0,-0.35,-1]),at2:EDGE([0.5,-0.3,-1.5],[0,0,-1]),follow:0.4,follow2:0.3,say:'Right ring finger, then the right middle finger, on the middle slice.'}],
