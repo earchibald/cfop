@@ -16,7 +16,7 @@ function inFront(p,boxes,cam,pad){for(const b of boxes){let ok=false;
   if(!ok)return false;}return true;}
 const f1=v=>v.toFixed(1);
 // The hands' grays, far to near, as r g b: plain, the driving finger, a hand that turns its wrist.
-const HAND_TONES={hf:[[104,107,118],[190,193,203]],ha:[[214,160,10],[255,214,48]],hw:[[128,124,104],[214,206,168]]},HAND_LINE='#1b1c21';
+const HAND_TONES={hf:[[104,107,118],[190,193,203]],ha:[[214,160,10],[255,214,48]],hw:[[116,114,106],[202,198,180]]},HAND_LINE='#1b1c21';
 function renderScene(sc,view,opt={}){const cam=camOf(view),S=opt.scale||46,cx=opt.cx??300,cy=opt.cy??230;
   const P=p=>{const q=cam(p);return [cx+q[0]*S,cy-q[1]*S];};const pt=p=>{const q=P(p);return f1(q[0])+','+f1(q[1]);};
   const turn=sc.turn&&sc.turn.rad?sc.turn:null,R=turn?matAxis(turn.mi.ax,turn.rad):null;

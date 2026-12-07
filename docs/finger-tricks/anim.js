@@ -28,6 +28,14 @@ function reachCost(rig,tr,Q,mi){if(tr.kind==='wrist')return tr.cost||0;const sid
   digits.forEach((name,i)=>{const ct=contactPt(i&&tr.at2?tr.at2:tr.at),s=sideM(side,V.add(ct.p,V.mul(ct.n,tipOff(name))));
     const e=mv(matAxis(mi.ax,q*followOf(tr,i)),s);c+=solveDigit(name,F,sideM(side,s)).err+solveDigit(name,F,sideM(side,e)).err;});
   return c;}
+// A hand turned from home can roll part of the way back for a finger trick, the thumb kept where it
+// is: after R the thumb is on top, and the index still gets behind the top layer (the footage shows
+// it). The roll with the least cost: {c, lean} (lean in radians about the hand's own axis).
+function leanFor(rig,tr,h,mi){if(tr.kind==='wrist')return {c:tr.cost||0,lean:0};let best=null;const side=tr.hand,sg=Math.sign(h.w);
+  for(const th of sg?[0,0.3,0.6,0.9,1.2]:[0]){const Q=mm(matAxis(WRIST_AX[side],-sg*th),h.Q);let c=reachCost(rig,tr,Q,mi)+th*0.12;
+    if(th){const F=frameMul(side==='L'?mirM(Q):Q,rig.FH);c+=solveDigit('thumb',F,sideM(side,restWorld(rig,side,'thumb',h.Q))).err;}
+    if(!best||c<best.c)best={c,lean:-sg*th};}
+  return best;}
 // How far round a digit rides the layer before it lets go (a share of its quarter turn).
 const followOf=(tr,i)=>i&&tr.follow2?tr.follow2:tr.follow||0.55;
 const W_LIMIT=mi=>mi.quarters===2?2:1;
@@ -36,7 +44,7 @@ function compile(rig,alg,start={R:0,L:0}){const moves=algMoves(alg),cube=newCube
   const snap=()=>({cube:cube.map(c=>({p:c.p.slice(),st:c.st.map(s=>({n:s.n.slice(),c:s.c}))})),Q:{R:hands.R.Q,L:hands.L.Q}});
   const regrip=side=>{steps.push({kind:'regrip',hand:side,t0:t,dur:0.8,...snap(),say:`Regrip: the ${side==='R'?'right':'left'} hand goes back to home grip.`});t+=0.8;hands[side].Q=I3;hands[side].w=0;};
   // the cost of each trick as the hands are now; a wrist turn past its limit needs a regrip first
-  const costNow=(tr,mi)=>{const h=hands[tr.hand];if(tr.kind==='wrist')return Math.abs(h.w+Math.round(mi.rad/(Math.PI/2)))>W_LIMIT(mi)?Infinity:0;return reachCost(rig,tr,h.Q,mi);};
+  const costNow=(tr,mi)=>{const h=hands[tr.hand];if(tr.kind==='wrist')return Math.abs(h.w+Math.round(mi.rad/(Math.PI/2)))>W_LIMIT(mi)?Infinity:0;return leanFor(rig,tr,h,mi).c;};
   for(const m of moves){const mi=moveInfo(m);if(!mi)continue;const alts=tricksFor(m);let tr=null;
     if(alts.length){let best=null;for(const a of alts){const c=costNow(a,mi);if(!best||c<best.c)best={a,c};}
       // nothing reachable from this grip: the hand of the easiest trick goes home first
@@ -45,7 +53,7 @@ function compile(rig,alg,start={R:0,L:0}){const moves=algMoves(alg),cube=newCube
         if(home&&home.c+0.6<best.c){regrip(home.a.hand);best=home;}}
       tr=best.a;}
     const dur=!tr?1:tr.kind==='double'?1.35:tr.kind==='wrist'?(mi.quarters===2?1.15:0.9):1;
-    steps.push({kind:'move',move:m,mi,trick:tr,t0:t,dur,...snap()});t+=dur;
+    steps.push({kind:'move',move:m,mi,trick:tr,lean:tr?leanFor(rig,tr,hands[tr.hand],mi).lean:0,t0:t,dur,...snap()});t+=dur;
     if(tr&&tr.kind==='wrist'){const h=hands[tr.hand];h.Q=mm(matAxis(mi.ax,mi.rad),h.Q);h.w+=Math.round(mi.rad/(Math.PI/2));}
     applyMove(cube,m);}
   steps.push({kind:'end',t0:t,dur:0.6,...snap()});
@@ -53,14 +61,14 @@ function compile(rig,alg,start={R:0,L:0}){const moves=algMoves(alg),cube=newCube
 // Fingering, in a small way: try each hand's start grip (home, or a quarter either way) and keep
 // the one with the fewest regrips and the digits that reach their contacts best.
 function chooseStart(rig,alg){let best=null;
-  for(const r of [0,1,-1])for(const l of [0,1,-1]){const prog=compile(rig,alg,{R:r,L:l});let cost=prog.regrips*3+(Math.abs(r)+Math.abs(l))*0.05;
+  for(const r of [0,1,-1])for(const l of [0,1,-1]){const prog=compile(rig,alg,{R:r,L:l});let cost=prog.regrips*3+(Math.abs(r)+Math.abs(l))*0.6;
     for(const st of prog.steps)if(st.kind==='move'&&st.trick&&st.trick.kind!=='wrist')for(const f of [0.3,0.45,0.6]){
-      const fr=frameAt(rig,prog,st.t0+st.dur*f);for(const h of fr.hands)for(const n of FINGERS)cost+=Math.max(0,h.digits[n].err-0.15);}
+      const fr=frameAt(rig,prog,st.t0+st.dur*f);for(const h of fr.hands)for(const n of FINGERS)cost+=Math.max(0,h.digits[n].err-0.3);}
     if(!best||cost<best.cost)best={prog,cost};}
   return best.prog;}
 // The scene at time t (in move units).
 function frameAt(rig,prog,t){const st=prog.steps.find(s=>t>=s.t0&&t<s.t0+s.dur)||prog.steps[prog.steps.length-1];
-  const u=Math.min(1,(t-st.t0)/st.dur),Q={R:st.Q.R,L:st.Q.L},tg={R:{},L:{}},active={R:null,L:null},arrows=[];let turn=null,say='',lift=null;
+  const u=Math.min(1,(t-st.t0)/st.dur),Q={R:st.Q.R,L:st.Q.L},QL={},tg={R:{},L:{}},active={R:null,L:null},arrows=[];let turn=null,say='',lift=null;
   for(const side of ['R','L'])for(const n of FINGERS)tg[side][n]=restWorld(rig,side,n,Q[side]);
   if(st.kind==='regrip'){const e=ease(u),side=st.hand;// the hand eases from its turn back to home, off the cube
     const q=st.Q[side];const ax=axisAngle(q);Q[side]=ax.ang>1e-6?matAxis(ax.n,ax.ang*(1-e)):I3;
@@ -73,6 +81,8 @@ function frameAt(rig,prog,t){const st=prog.steps.find(s=>t>=s.t0&&t<s.t0+s.dur)|
     else if(tr.kind==='wrist'){const e=ease(seg(u,0.08,0.92));rad=mi.rad*e;const R=matAxis(mi.ax,rad);Q[tr.hand]=mm(R,st.Q[tr.hand]);
       for(const n of FINGERS)tg[tr.hand][n]=restWorld(rig,tr.hand,n,Q[tr.hand]);active[tr.hand]='all';}
     else{const side=tr.hand,digits=tr.kind==='double'?tr.digits:[tr.digit];
+      if(st.lean)QL[side]=mm(matAxis(WRIST_AX[side],st.lean*ease(seg(u,0.02,0.28))*(1-ease(seg(u,0.84,1)))),Q[side]);
+      if(QL[side])for(const n of FINGERS)if(n!=='thumb')tg[side][n]=restWorld(rig,side,n,QL[side]);// the fingers go with the hand; the thumb stays
       const quarter=tr.kind==='double'?mi.rad/2:mi.rad;
       // drive windows: one per digit; the layer turns while a digit drives it
       const win=tr.kind==='double'?[[0.28,0.55],[0.55,0.82]]:[[0.36,0.76]];
@@ -97,7 +107,7 @@ function frameAt(rig,prog,t){const st=prog.steps.find(s=>t>=s.t0&&t<s.t0+s.dur)|
       tg[side][n]=V.add(r,V.mul(V.norm(r),0.45*k));}
     turn={mi,rad};}
   if(st.kind==='end')say='';
-  const hands=['R','L'].map(side=>{const Qh=side==='L'?mirM(Q[side]):Q[side],F=frameMul(Qh,rig.FH),T={};
+  const hands=['R','L'].map(side=>{const Q1=QL[side]||Q[side],Qh=side==='L'?mirM(Q1):Q1,F=frameMul(Qh,rig.FH),T={};
     for(const n of FINGERS)T[n]=sideM(side,tg[side][n]);return buildHand(side,F,T,active[side],rig.elbow);});
   return {cube:st.cube,turn,hands,arrows,say,step:st};}
 // The axis and angle of a turn matrix.

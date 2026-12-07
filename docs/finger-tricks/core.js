@@ -82,8 +82,8 @@ const tipOff=name=>DIGITS[name].r[2]*MM*0.85;
 // Home grip, right hand (the left mirrors it): thumb on the front, low on the right column; index on
 // top near the back; middle and ring on the back; pinky under the cube. The onboarding's hold page
 // puts its pads in the same places (ST_FINGERS in js/start.js).
-const HOME={thumb:{f:'F',x:0.95,y:-0.55},index:{f:'U',x:0.85,z:-0.9},middle:{f:'B',x:0.75,y:0.35},
-  ring:{f:'B',x:0.8,y:-0.6},pinky:{f:'D',x:0.85,z:-0.55}};
+const HOME={thumb:{f:'F',x:0.7,y:-0.8},index:{f:'B',x:0.85,y:1.0},middle:{f:'B',x:0.75,y:0.05},
+  ring:{f:'B',x:0.75,y:-0.9},pinky:{f:'D',x:0.95,z:-0.75}};
 function contactTarget(name,c){const {p,n}=contactPt(c);return V.add(p,V.mul(n,tipOff(name)));}
 
 // ===== Grip fitter =====

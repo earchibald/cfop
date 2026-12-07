@@ -152,7 +152,7 @@ ol.src{margin:0;padding-left:22px;font-size:13px;color:var(--muted);display:flex
       <div class="row"><button class="btn" id="ftPrev" title="Back one move">‹ Back</button><button class="btn primary" id="ftPlay" title="Play or pause">Pause</button><button class="btn" id="ftNext" title="On one move">Next ›</button></div>
       <div class="row">
         <label class="small">Speed <select id="ftSpeed" title="Speed of the moves"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
-        <label class="small">View <select id="ftView" title="Where the camera looks from"><option value="front" selected>Front</option><option value="iso">Front right</option><option value="back">Back</option><option value="under">Under</option></select></label>
+        <label class="small">View <select id="ftView" title="Where the camera looks from"><option value="front" selected>Front</option><option value="above">Above, as the videos show it</option><option value="iso">Front right</option><option value="back">Back</option><option value="under">Under</option></select></label>
         <label class="small row" title="See the cube through the hands in front of it"><input type="checkbox" id="ftClear"> See-through hands</label>
       </div>
       <p class="small muted" id="ftGrip"></p>
@@ -160,14 +160,14 @@ ol.src{margin:0;padding-left:22px;font-size:13px;color:var(--muted);display:flex
       <p class="small muted">Under each move: <span class="mono">W</span> wrist, <span class="mono">I M R P T</span> index, middle, ring, pinky, thumb. Capitals for the right hand, small letters for the left. These letters come from the SpeedSolving wiki's finger-trick notation.</p>
     </div>
   </div>
-  <p class="note">The poses are a first pass. They come from anatomy tables and the descriptions below, not yet from footage of a real cuber. In the worst case a fingertip misses its contact by about 10 mm, on the second finger of a U2. Calibrating against footage is phase 4 of the plan.</p>
+  <p class="note">The home grip is set from four tutorial videos: the thumbs low on the front, three fingers down the back. The contact of each trick still comes from written descriptions. In the worst case a fingertip misses its contact by about 12 mm. The table below gives each number.</p>
 </section>
 
 <section aria-labelledby="research">
   <div class="head"><span class="lbl">Research</span><h2 id="research">What cubers do with their fingers</h2>
     <p class="muted">Sources agree on the main tricks. They differ on F, F', B and the slices. Each turn direction here was checked against the cube's geometry. Some web guides get R, R' or D backwards.</p></div>
   <div class="grid2">
-    <div class="card"><h3>Home grip</h3><p class="small">Both thumbs on the front face. The index, middle and ring fingers are on the back of their own side, with the index near the top. Pinkies under the cube. Most last-layer algorithms start and end here with no regrip. Our onboarding's hold page already puts its fingertip pads in these places.</p></div>
+    <div class="card"><h3>Home grip</h3><p class="small">Both thumbs on the front face, on its bottom row, either side of the middle column. The index, middle and ring fingers go down the back of their own side: top row, middle row, bottom row. The pinkies hang under the cube. The palms do not touch the cube. The reference videos show this grip. Most last-layer algorithms start and end here with no regrip. Our onboarding's hold page already puts its fingertip pads in these places.</p></div>
     <div class="card"><h3>Thumb on the bottom <span class="k">TD</span></h3><p class="small">The right thumb under the cube, the fingers on top. It is the home grip turned by R'. An R from here ends in home grip with the index behind the top layer, ready for U. So the sexy move starts here: the wiki writes it <span class="mono">{tF, TD} R U(I2) R' U'(i1)</span>. The prototype's search finds this start by itself.</p></div>
     <div class="card"><h3>Regrip</h3><p class="small">Any change of hand position that is not a turn. Good fingering avoids regrips. Feliks Zemdegs says to drill the regrip into each algorithm, from last-slot-plus-last-layer scrambles. A hand that turns past its range must regrip. The prototype marks a regrip with a dashed ↺ tile.</p></div>
   </div>
@@ -242,13 +242,13 @@ ol.src{margin:0;padding-left:22px;font-size:13px;color:var(--muted);display:flex
   <div class="tbl"><table>
     <thead><tr><th>Algorithm</th><th>Start grip found</th><th>Regrips</th><th>Worst reach error</th><th>Where</th></tr></thead>
     <tbody id="valRows">
-      <tr><td><b>Sexy move</b><br><span class="mono small muted">R U R' U'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">6 mm</td><td class="small">U, right index</td></tr>
-      <tr><td><b>Sledgehammer</b><br><span class="mono small muted">R' F R F'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">F, right index</td></tr>
-      <tr><td><b>Sune</b><br><span class="mono small muted">R U R' U R U2 R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">10 mm</td><td class="small">U2, right middle</td></tr>
-      <tr><td><b>Antisune</b><br><span class="mono small muted">R U2 R' U' R U' R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">10 mm</td><td class="small">U2, right middle</td></tr>
-      <tr><td><b>F sexy F'</b><br><span class="mono small muted">F R U R' U' F'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">F, right index</td></tr>
-      <tr><td><b>T perm</b><br><span class="mono small muted">R U R' U' R' F R2 U' R' U' R U R' F'</span></td><td>right thumb bottom, left home</td><td class="num">2</td><td class="num">7 mm</td><td class="small">F, right index</td></tr>
-      <tr><td><b>D D'</b><br><span class="mono small muted">D D'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">10 mm</td><td class="small">D, left ring</td></tr>
+      <tr><td><b>Sexy move</b><br><span class="mono small muted">R U R' U'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">12 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>Sledgehammer</b><br><span class="mono small muted">R' F R F'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">5 mm</td><td class="small">F', right thumb</td></tr>
+      <tr><td><b>Sune</b><br><span class="mono small muted">R U R' U R U2 R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">U2, right middle</td></tr>
+      <tr><td><b>Antisune</b><br><span class="mono small muted">R U2 R' U' R U' R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">U2, right middle</td></tr>
+      <tr><td><b>F sexy F'</b><br><span class="mono small muted">F R U R' U' F'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">2 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>T perm</b><br><span class="mono small muted">R U R' U' R' F R2 U' R' U' R U R' F'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">12 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>D D'</b><br><span class="mono small muted">D D'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">3 mm</td><td class="small">D, left ring</td></tr>
     </tbody></table></div>
   <p class="small muted">Reach error is how far the driving fingertip is from its contact while it drives, at the worst instant of the algorithm. The home grip's own fit misses by 2 mm at most. A test in the build would hold these numbers. It would also check that no capsule enters the cube and that no joint leaves its range.</p>
   <pre aria-label="A trick in the table">// A trick: which hand and digit, where the pad meets the cube, how far it rides the layer.
@@ -257,7 +257,7 @@ U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1])
 // An algorithm may pin its fingering where the search should not choose (a later option):
 //   fing: "{TD} R U(I) R' U(I) R U2(IM) R'"</pre>
   <div class="card"><h3>Toward accurate, not only plausible</h3><ul class="tight small">
-    <li><b>Footage.</b> Record hand-cam clips of each trick. Run MediaPipe Hand Landmarker offline (21 landmarks, Apache-2.0) and fit the contact points, the follow fraction and the timing. Then replace the hand-tuned numbers. Depth from one camera is weak behind the cube, so use two angles.</li>
+    <li><b>Footage.</b> You record none. The four tutorial videos in <span class="mono">reference-videos/</span> set the home grip already. Next, take the frames of each trick from them. Run MediaPipe Hand Landmarker offline (21 landmarks, Apache-2.0) and fit the contact points, the follow fraction and the timing. Then replace the hand-tuned numbers. Depth from one camera is weak behind the cube, so use two angles.</li>
     <li><b>Motion capture.</b> The DexterCap dataset (2026, Apache-2.0 on its card) holds marker capture of hands working a Rubik's cube. Its poses look like MANO parameters, and MANO's model is for non-commercial use only. We would read joint positions, not ship the model. Check this before use.</li>
     <li><b>Hand sizes.</b> One slider scales the bones from the 5th to the 95th percentile, after ANSUR II. Small hands on a 56 mm cube reach differently.</li>
     <li><b>Left-handed.</b> Mirror the whole scene and the algorithm. The engine already builds the left hand as the right hand's mirror.</li></ul></div>
@@ -313,7 +313,7 @@ U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1])
       <tr><td class="num">1</td><td><span class="mono">js/hands.js</span> (model, fitter, drawing) and <span class="mono">js/fingering.js</span> (tricks, compile, regrips), both pure. A Hands view in the Reference details.</td><td><span class="mono">test/hands.js</span>: reach under 12 mm on the triggers and the 21 PLLs, no capsule in the cube, joints in range, a fixed start grip for the sexy move</td><td class="num">1.88.0</td></tr>
       <tr><td class="num">2</td><td>The Fingers tab: the Tricks list with statuses, the Drill sheet with the metronome and rep counts, for a regular and a virtual cube. The phone stage. Keys 4 to 6.</td><td><span class="mono">test/fingers.js</span>, plus tabs, stage view and phone</td><td class="num">1.89.0</td></tr>
       <tr><td class="num">3</td><td>Smart cube grading: time per move, evenness, beat error, TPS, Your turning. A lab experiment on regrip detection.</td><td>With <span class="mono">fake-gan.js</span> timings</td><td class="num">1.90.0</td></tr>
-      <tr><td class="num">4</td><td>Calibration from footage: two-angle hand-cam clips, MediaPipe landmarks, new contact and timing values. A hand-size slider. Left-handed mirroring.</td><td>The phase 1 numbers, tighter</td><td class="num">1.91.0</td></tr>
+      <tr><td class="num">4</td><td>Calibration from the reference videos: the frames of each trick, MediaPipe landmarks, new contact and timing values. A hand-size slider. Left-handed mirroring.</td><td>The phase 1 numbers, tighter</td><td class="num">1.91.0</td></tr>
     </tbody></table></div>
 </section>
 

@@ -12,7 +12,7 @@ The prototype of the hands lives in `docs/finger-tricks/`. Open `docs/finger-tri
 
 Sources agree on the main tricks. They disagree on F, F', B and the slices. Each turn direction below was checked against the geometry. Some web guides give R, R' or D backwards. The sources are listed at the end.
 
-- **Home grip.** Both thumbs on the front face. The index, middle and ring fingers sit on the back of their own side, the index near the top. The pinkies go under the cube. Most last-layer algorithms start and end here. The onboarding's hold page (`ST_FINGERS` in `js/start.js`) already puts its pads in these places.
+- **Home grip.** Both thumbs on the front face, on its bottom row, either side of the middle column (one video has them a row higher). The index, middle and ring fingers go down the back of their own side: top row, middle row, bottom row. The pinkies hang under the cube. The palms do not touch the cube. This is what the reference videos show; the first version of the prototype had the index on top and the thumbs wider, from written descriptions. Most last-layer algorithms start and end here. The onboarding's hold page (`ST_FINGERS` in `js/start.js`) already puts its pads in these places.
 - **Thumb on the bottom (`TD`).** The right thumb is under the cube and the fingers are on top. This is the home grip turned by R'. An R from here ends in home grip, with the index behind the top layer, ready for U. The SpeedSolving wiki writes the sexy move as `{tF, TD} R U(I2) R' U'(i1)`.
 - **Regrip.** Any change of hand position that is not a turn. A hand that turns past its range has to regrip.
 
@@ -113,9 +113,24 @@ There are five pure modules, with no DOM. They follow the style and the axes of 
 | T perm | thumb on the bottom | 2 | 7 mm |
 | D D' | home | 0 | 10 mm (ring) |
 
+**What the reference videos changed** (2026-12-07)
+
+The owner's four tutorial videos are in `reference-videos/` of the main checkout (not in git). A survey of sampled frames gave these facts, and the prototype now follows the first three:
+
+- **Home grip:** as written under The research. The reach got better with it: 2 to 7 mm on most tricks.
+- **U with the thumb on top.** The videos start the Sune from home grip. After R the thumb is on top, and the index still gets behind the top layer. A hand that turns rigidly with the layer cannot do that. So a turned hand may now roll part of the way back for a finger trick, the thumb kept in its place (`leanFor` in `anim.js`). The sexy move starts from home grip now, 12 mm off at worst.
+- **The camera:** the videos look from above the hands, about 45 degrees down. The prototype has this view ("Above").
+- **Not yet followed:**
+  - The Sune still starts with the thumb on the bottom: the U2 from the thumb-on-top grip does not reach.
+  - F from home grip does not reach. The videos show the right index pull the top-front-right corner down while the thumb drops to the right face.
+  - For D and D' the thumbs first move up to the middle row of the front. The prototype leaves them low.
+  - Not modeled: the pinch U, the push U, the rolling R2 (the thumb lets go), bracing with the idle thumb.
+- **On-screen advice in the videos:** a regrip is worse than a turn; the D' push is "crucial to learn".
+- **Limits of the survey:** frames only, no sound. How far a finger follows the layer could not be read.
+
 **From plausible to accurate**
 
-- **Footage.** Record hand-cam clips of each trick from two angles. Run MediaPipe Hand Landmarker on them offline (21 landmarks, Apache-2.0). Fit the contacts, the follow fractions and the timing, and replace the hand-tuned numbers.
+- **Footage.** The owner records none. Use the reference videos: pick the frames of each trick (the survey lists the best ones by time). Run MediaPipe Hand Landmarker on them offline (21 landmarks, Apache-2.0). Fit the contacts, the follow fractions and the timing, and replace the hand-tuned numbers.
 - **Motion capture.** The DexterCap dataset (Apache-2.0 on its card) has marker capture of hands working a Rubik's cube. Its poses look like MANO parameters, and the MANO model is for non-commercial use only. Read joint positions; do not ship the model. Check the license before use.
 - **Hand sizes.** Scale the bones from the 5th to the 95th percentile (ANSUR II).
 - **Left-handed.** Mirror the scene and the algorithm.

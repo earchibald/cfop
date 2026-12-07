@@ -12,7 +12,7 @@ const PRESETS=[
   {id:'sexy',name:'Sexy move',alg:"R U R' U'"},{id:'sledge',name:'Sledgehammer',alg:"R' F R F'"},
   {id:'sune',name:'Sune',alg:"R U R' U R U2 R'"},{id:'anti',name:'Antisune',alg:"R U2 R' U' R U' R'"},
   {id:'tperm',name:'T perm',alg:"R U R' U' R' F R2 U' R' U' R U R' F'"}];
-const VIEWS={front:{yaw:-12,pitch:20},iso:{yaw:-32,pitch:28},back:{yaw:-150,pitch:22},under:{yaw:-20,pitch:-38}};
+const VIEWS={front:{yaw:-12,pitch:20},above:{yaw:0,pitch:45},iso:{yaw:-32,pitch:28},back:{yaw:-150,pitch:22},under:{yaw:-20,pitch:-38}};
 const FINGER_ABBR={thumb:'T',index:'I',middle:'M',ring:'R',pinky:'P'};
 const S={rig:null,prog:null,t:0,playing:true,speed:1,view:{...VIEWS.front},clear:false,last:0,preset:'sexy',alg:"R U R' U'"};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
