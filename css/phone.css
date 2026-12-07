@@ -51,7 +51,7 @@
   /* The cube box: the picture, then the chips in rows under it. */
   body.mst .cubebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px 8px}
   body.mst .cubebox>svg#cube{flex:0 0 100%;width:100%;height:var(--phsvg);max-height:none}
-  body.mst:not(.sv) .cubebox :is(.animbtn,.savebtn,.f2lstyle,#f2lPairRow,#f2lOverGrp,#llOverGrp,#crossOverGrp){position:static;inset:auto;order:2}
+  body.mst:not(.sv) .cubebox :is(.animbtn,.savebtn,.f2lstyle,#f2lPairRow,#f2lOverGrp,#llOverGrp,#crossOverGrp,#ftClearGrp){position:static;inset:auto;order:2}
   body.mst:not(.sv) .cubebox .animbtn,body.mst:not(.sv) .cubebox .savebtn{font-size:13px;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;min-height:34px}
   body.mst:not(.sv) .cubebox :is(.animbtn,.savebtn) svg{width:15px;height:15px}
   body.mst:not(.sv) .cubebox .crosstrainbtn{order:1;color:var(--text);font-weight:600}
@@ -65,6 +65,7 @@
   body.mst:not(.sv) .cubebox #f2lPairRow .f2lt-pairs{order:4}
   body.mst:not(.sv) .cubebox #f2lPairRow .f2lt-pair{padding:7px 9px}
   body.mst:not(.sv) .cubebox #f2lLit{order:4;margin:0;padding:0 4px;border-top:0;border-left:0;flex-wrap:nowrap;gap:5px;font-size:12px;white-space:nowrap;max-width:none}
+  body.mst:not(.sv) .cubebox #ftView button{padding:5px 7px} /* the Fingers tab: five views in one row */
   /* The rest of the chips wait behind the "..." button */
   body.mst .cubebox:not(.phopen) :is(#animBtn,#hiddenBtn,#viewBtn,#tiltBtn,#vcubeBtn,#saveImgBtn,#fullBtn){display:none}
   body.mst:not(.sv) .cubebox.phopen :is(#animBtn,#hiddenBtn,#viewBtn,#tiltBtn,#vcubeBtn,#saveImgBtn,#fullBtn){order:5}

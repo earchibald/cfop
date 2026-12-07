@@ -68,6 +68,7 @@ function showCubeMoved(from,move,cube,fade){
   mainBump(null,{quiet:true});displayedCube=cube;fadeSet=fade||null;
   if(!animOn()||view.mode!=='3d'||reducedMotion()||typeof requestAnimationFrame!=='function'){stopAnim();drawMain();return;}
   stopAnim();const half=move.endsWith('2');let dur=half?420:300;if(auto.on)dur=Math.min(dur,autoMs()*0.7);if(anim.quick)dur=Math.min(dur,anim.quick);
+  if(typeof ftAnimMs==='function'){const d=ftAnimMs();if(d)dur=d;} // with the hands on, a move takes the time its finger trick takes
   anim.from=from;anim.move=move;anim.t=0;const t0=performance.now();
   const step=()=>{const x=Math.min(1,(performance.now()-t0)/dur);anim.t=x<1?0.5-0.5*Math.cos(Math.PI*x):1; // ease in and out
     if(x>=1){anim.raf=0;anim.move=null;drawMain();return;}
@@ -119,12 +120,14 @@ function view3D(){const c=VIEW_CAMS[view.cam];return viewMirrors()?{yaw:view.yaw
 // Cross Trainer and F2L Trainer (js/crosstrain.js) dim all but the cross edges, or the F2L pieces, of the stickers drawn, to one level; Find the
 // edges puts a class on each sticker, so a click names it.
 function drawMain(){
-  const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
+  const fw=view.mode!=='net'&&typeof ftWanted==='function'&&ftWanted(); // the hands of the Fingers tab (js/fingers.js): the picture stays square to the hold
+  const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=!fw&&typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
+  const hs=fw?ftScene(v):null,box=hs?hs.box:'0 0 400 360',wrap=s=>hs?`<defs>${hs.defs}</defs><g class="hback">${hs.back}</g>${s}<g class="hfront">${hs.front}</g>`:s;
   const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=typeof crossFindCls==='function'?crossFindCls():null;
   const fd=(g,base=fadeSet)=>{const t=ct(g);return t?{fade:t,dim:crossTrainDim()}:{fade:base};};
   if(view.mode==='net'){svg.setAttribute('viewBox','0 0 400 300');const g=H?applyAlg(displayedCube,H.moves).toFacelets():f;svg.innerHTML=renderNet(g,fd(g,H?null:fadeSet));}
-  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox','0 0 400 360');const g=anim.from.toFacelets();svg.innerHTML=renderCube3D(g,{...v,...fd(g),move:anim.move,t:Math.max(anim.t,0.01)});}
-  else{svg.setAttribute('viewBox','0 0 400 360');svg.innerHTML=renderCube3D(f,{...v,...fd(f),lift:mainLift,cls});}
+  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox',box);const g=anim.from.toFacelets();svg.innerHTML=wrap(renderCube3D(g,{...v,...fd(g),move:anim.move,t:hs&&hs.t!=null?hs.t:Math.max(anim.t,0.01)}));}
+  else{svg.setAttribute('viewBox',box);svg.innerHTML=wrap(renderCube3D(f,{...v,...fd(f),lift:mainLift,cls}));}
   drawDragHint();
 }
 // The mark: the solved cube in the player view, half way through R. The same code draws
@@ -440,9 +443,10 @@ function timerRelease(){
 document.addEventListener('keydown',e=>{const el=document.activeElement,tag=el?el.tagName:'';
   if(tag==='TEXTAREA'||tag==='SELECT'||(tag==='INPUT'&&!/^(range|checkbox|radio|button)$/.test(el.type)))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(timerHidden())toggleAuto();else timerPress();return;}
+  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(typeof ftSpace==='function'&&ftSpace())return;if(timerHidden())toggleAuto();else timerPress();return;}
   if(timer.state==='running')return;
   if(typeof f2lGuideKey==='function'&&f2lGuideKey(e))return; // the F2L guide: the arrows make and cover moves
+  if(typeof ftKey==='function'&&ftKey(e))return; // the Fingers tab: P plays the hands, V the views, T, G, M, Enter, Esc
   if(e.key>='1'&&e.key<='9'){const b=railButtons()[+e.key-1];if(b)b.click();}
   const jump=e.shiftKey?5:1;
   if(e.key==='ArrowLeft'){e.preventDefault();seqGo(seqState.idx-jump);}if(e.key==='ArrowRight'){e.preventDefault();seqGo(seqState.idx+jump);}
@@ -498,7 +502,7 @@ function puzzleCube(){return new Cube();}
 function applyMethodData(){const i=methodInfo();document.body.dataset.method=method;document.body.dataset.kind=i.kind;document.body.dataset.puzzle=i.puzzle;setDrawN(puzzleN());}
 applyMethodData();
 let curTab='cross';
-const TAB_SCOPE={solve:'solve',cross:'cross',f2l:'f2l',ll:'ll',lab:'solve',ref:'solve',learn:'solve',bsolve:'solve',practice:'solve',progress:'solve',cheat:'solve'};
+const TAB_SCOPE={solve:'solve',cross:'cross',f2l:'f2l',ll:'ll',fingers:'solve',lab:'solve',ref:'solve',learn:'solve',bsolve:'solve',practice:'solve',progress:'solve',cheat:'solve'};
 const BEGINNER_TABS=['learn','bsolve','practice','progress','cheat'];
 // One list for full solves (1.63): Cross, Lab and Reference time into 'solve'. With Full solve
 // off (cw:timeFull, the box by the timer) the Cross tab times the cross alone, into 'cross'. F2L and
@@ -514,7 +518,7 @@ $$('nav.rail button').forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;$$('nav.rai
 // A saved tab that is gone (CFOP's Scramble tab, before 1.63; the Smart cube tab, before 1.64) opens the method's home tab.
 function goTab(name){const b=$(`nav.rail button[data-tab="${name}"]`)||$(`nav.rail button[data-tab="${homeTab()}"]`);if(b)b.click();}
 function onEnterTab(t){if(!seqState.drill)showForTab();else if(t==='f2l'&&f2lState.mode==='live')showF2LState();else if(t==='f2l'&&f2lState.mode==='guide'&&typeof fgShow==='function')fgShow();if(t==='cross')refreshCross();}
-function nextForTab(){({solve:()=>newScramble(),cross:()=>$('#crossNew').click(),f2l:()=>(f2lState.mode==='guide'?$('#fgNew'):f2lState.mode==='live'?$('#f2lNew'):$('#f2lRandomCase')).click(),ll:()=>$('#llNext').click(),ssolve:()=>newScramble(),ortega:()=>{const b=$('#twNextOrtega');if(b)b.click();},cll:()=>{const b=$('#twNextCll');if(b)b.click();},fsolve:()=>newScramble(),parity:()=>{const b=$('#fwNext');if(b)b.click();}}[curTab]||(()=>{}))();}
+function nextForTab(){({solve:()=>newScramble(),cross:()=>$('#crossNew').click(),f2l:()=>(f2lState.mode==='guide'?$('#fgNew'):f2lState.mode==='live'?$('#f2lNew'):$('#f2lRandomCase')).click(),ll:()=>$('#llNext').click(),fingers:()=>$('#ftNextDrill').click(),ssolve:()=>newScramble(),ortega:()=>{const b=$('#twNextOrtega');if(b)b.click();},cll:()=>{const b=$('#twNextCll');if(b)b.click();},fsolve:()=>newScramble(),parity:()=>{const b=$('#fwNext');if(b)b.click();}}[curTab]||(()=>{}))();}
 function hintForTab(){({cross:()=>$('#crossReveal').click(),f2l:()=>{if(f2lState.mode!=='guide')(f2lState.mode==='live'?$('#f2lReveal'):$('#f2lCaseReveal')).click();},ll:()=>$('#llHint').click(),ortega:()=>{const b=$('#twRevealOrtega');if(b)b.click();},cll:()=>{const b=$('#twRevealCll');if(b)b.click();},parity:()=>{const b=$('#fwReveal');if(b)b.click();}}[curTab]||(()=>{}))();}
 $('#autoNext').checked=store.get('autoNext',false);$('#autoNext').onchange=()=>store.set('autoNext',$('#autoNext').checked);
 // 15 s inspection (cw:insp, on by default): the box by the timer and the one in Settings are the same setting.
@@ -940,6 +944,8 @@ function helpHTML(){const k=t=>`<span class="kbd">${t}</span>`;const beg=timerHi
   const rows=[[k('←')+' '+k('→'),'one move back or forward'],[k('⇧')+' + arrows','five moves at a time'],[k('Home')+' '+k('End'),'the start, the end'],
     [k('space'),beg?'play, pause':'timer: hold, release to start · press to stop'],[k('P'),'play, pause'],[k('A'),'animation on or off'],[k('V'),'Isometric view or Player view'],[k('F'),'fullscreen on or off'],...(beg?[]:[[k('D'),'delete the last time'],[k('C'),'clear all times']]),
     [k('1')+'–'+k(String(railButtons().length)),'switch tab'],...(beg?[]:[[k('N'),'next scramble / case'],[k('H'),'reveal the answer']]),[k('?'),'this card'],['drag cube','orbit the view']];
+  // On the Fingers tab some keys are its own (js/fingers.js).
+  if(curTab==='fingers'&&!beg)rows.push([k('P'),'Fingers: play the hands, pause'],[k('V'),'Fingers: the next view of the hands'],[k('T'),'Fingers: see-through hands'],[k('G'),'Fingers: start the drill'],[k('space'),'Fingers: stop a running drill'],[k('M'),'Fingers: the metronome sound'],[k('N'),'Fingers: the next drill']);
   // The virtual cube's keys, in the layout of its Keys window: they come before the keys above.
   let vc='';if(typeof cubeSrc==='function'&&cubeSrc()==='screen'&&typeof vcubeLayout==='function'){const v=screenKeys(vcubeLayout()),ks=fs=>fs.map(f=>k(esc(v[f]))).join(' ');
     const vr=[[ks(['L','U','R','D'])+' · '+ks(['F','B']),'turn a face: left, up, right, down · front, back'],[ks(['M']),'turn the middle layer (M)'],[ks(['x','y','z']),'turn the whole cube (x, y, z)'],

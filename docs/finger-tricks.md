@@ -1,6 +1,6 @@
 # Finger tricks: hands on the cube and a Fingers tab
 
-A plan, not built. It covers three things:
+A plan, built in part: version 1.88 has the hands (`js/hands.js`, `js/fingering.js`) and the Fingers tab (`js/fingers.js`). "Built and not built" under the build plan says what is left. It covers three things:
 
 - the research on finger tricks and the drills cubers use;
 - a system that draws two hands on the cube and animates each trick;
@@ -205,6 +205,27 @@ The owner's words: the hands still look like robot hands, the angles to the cube
 2. The Fingers tab: Tricks, Drill and the metronome for a regular and a virtual cube, the phone stage, and keys 4 to 6.
 3. Smart cube grading and Your turning. A lab experiment on regrip detection.
 4. Calibration from footage, the hand-size slider, left-handed mirroring.
+
+### Built and not built (1.88)
+
+Built:
+
+- The hands on the page's cube on the Fingers tab, solid and gray, with See-through as a switch. They follow any moves on the player.
+- Five views: Front, Above, Isometric, Back, Under.
+- Tricks: 26 tricks in six groups, each with its status, its fingering and its words. The fingering and the words come from the engine, not from fixed text.
+- Check any algorithm: typed moves, or an OLL or PLL case.
+- Six drills: One trick, Trigger ×6, Double flicks, Metronome, Weak hand, Speed test. The user counts or stops the clock.
+- The phone stage, and keys 4 to 6.
+
+Not built:
+
+- The Hands view in the Reference details.
+- Drills 5, 6 and 9 of the drills page (Regrip hunt, Algorithm chunks, Lookahead), and the large count over the stage.
+- Smart cube grading, Your turning, and regrip detection. A smart cube runs a drill as a regular cube does.
+- `fing` overrides per algorithm. Some G, J, R and U perms show two to four regrips that a person would not make.
+- A trick for y and z. The hands hold still for them.
+- Calibration from footage, the hand-size slider, left-handed mirroring.
+- The look of the hands is better than the prototype's, but the thumb's angle to the cube still needs work by eye.
 
 ## Decisions
 
