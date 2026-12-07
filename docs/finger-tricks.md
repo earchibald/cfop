@@ -126,12 +126,45 @@ The owner's four tutorial videos are in `reference-videos/` of the main checkout
   - For D and D' the thumbs first move up to the middle row of the front. The prototype leaves them low.
   - Not modeled: the pinch U, the push U, the rolling R2 (the thumb lets go), bracing with the idle thumb.
 - **On-screen advice in the videos:** a regrip is worse than a turn; the D' push is "crucial to learn".
-- **Limits of the survey:** frames only, no sound. How far a finger follows the layer could not be read.
+- **Limits of the survey:** frames only, no sound. The transcripts, below, were read after it.
+
+**What the videos say** (their transcripts, read 2026-12-07)
+
+The owner gave the four videos' addresses. These points come from the words, not the frames. Where they differ from the prototype, the words win; the build follows them.
+
+- **Home grip, said twice.** The thumb in front holds the two-by-two block of the front face, about halfway up. The ring finger is on the bottom layer and the middle finger on the middle layer, at the back. The pinky supports the cube from behind or below. The index fingers are free, ready behind the top layer. The prototype plants the index on the back and puts the thumb on the bottom row: both are wrong by a little. The thumb is too low, and that bends its joints more than a real grip does.
+- **Why the grip is that shape: bracing.** The thumb and the back fingers hold the middle layer, so an R turns the right layer alone. For an R the left thumb moves over the center of the front. For left turns the grip changes hands: the right hand braces. A hand that braces is a state of the grip, not a trick; the model needs it.
+- **R and L are wrist turns.** No flick. All four agree.
+- **The Sune has three levels.** A beginner regrips to the thumb on the bottom for R U R'. The next level keeps home grip: after R, the left index pushes U from the back. Or the right index and middle finger move on top before the R, and the index pinches U. The prototype's thumb-on-the-bottom Sune is the beginner's way. The lessons can teach the three in that order.
+- **U:** flick (index), push (the other hand's index, from the back), pinch (index on top), pull (the index reaches far along the top; "a stretch"), drag (the ring finger, after R' from home grip, or with the thumb on the bottom), middle finger (after a pinch, so the index does not work twice). U2 is index, then middle finger, with each hand.
+- **F:** with the thumb on the bottom, the index flicks it as it does U. F' with the right thumb. F' from home grip, the index moved down to brace the middle layer. F with the left thumb, pushed up. F pulled down by the index. F pushed back by the index. F pinched with both hands; in home grip a pinky braces the middle layer then.
+- **D:** the ring fingers, and the pinky must not brace. D' as a push with the other hand's ring finger when the thumb is not on the front; two videos call this one of the most important tricks. D2 is ring and pinky, in the order the user likes.
+- **M:** M' is the ring finger of the hand the user likes, with no bracing. M is the same finger pushed up, and awkward; r' R does it better. M2 is ring finger, then middle finger. Where an M2 comes in the middle of an algorithm, M' M' with the two hands.
+- **Wide moves:** the same tricks with the grip opened to hold two layers, and no bracing.
+- **Rolling R2:** the index sits ready, the wrist turns R, and the fingers roll the layer one turn more. Only in last-layer algorithms.
+- **S:** the index fingers pull or push the middle slice; home grip already braces the front and the back.
+- **B:** as U or as D, by where the hand is.
+- **Whole-cube turns:** no trick, but a turn can do a regrip's work (the x at the start of an A perm).
+- **A push can be a flick:** bend the finger so the nail touches the cube, then flick it straight.
+- **How to practice, in their words:** turn slowly and think which finger makes the next turn easy. Keep the thumbs on the front in F2L. To learn a new trick, scramble by hand and use the trick in the scramble. A regrip costs more than a turn, because the hand lets go of the cube.
+
+For the drills this gives: the three-level Sune as a lesson, a "scramble by hand with this trick" drill for a regular cube, and bracing shown in every hand picture.
+
+**The look of the hands** (the owner, 2026-12-07)
+
+The owner's words: the hands still look like robot hands, the angles to the cube feel strange, the thumb joints most, and the hands do not feel fully fleshed. This work is for the build, not the prototype. What causes it, and the plan:
+
+- **Capsules read as a robot.** Each bone is a tube of one width with a round joint. A hand has no such joints. Draw each digit as one outline that tapers from the base to the tip, wider at the knuckles, with a flat pad under the tip and a nail on top.
+- **No flesh between the bones.** Add the web between the thumb and the index, the thick pad at the base of the thumb, the pad on the pinky side of the palm, and the knuckle row as one curved edge. Draw the palm as one closed shape through these, not a flat polygon.
+- **The thumb is jointed as a finger.** The prototype bends the thumb in one plane from a base on the palm's edge. A real thumb starts at the wrist end of the palm, and its first joint swings it across the palm before the two outer joints bend. Model that joint with two angles, and limit the outer joints to what a thumb can do (the tip joint bends back a little, the middle joint not at all).
+- **The thumb is too low on the cube.** See Home grip above. Halfway up the front, it lies nearly flat on the face, as in the videos.
+- **Wrists.** The videos show the wrists about one cube width below and outside the cube, the forearms coming in at 30 to 40 degrees. Fit the grip with the wrist held in that region, so the fingers wrap the cube and do not reach at it.
+- **How to judge it.** Put a video frame and the drawn hand side by side for the home grip, R, U and the thumb-on-the-bottom grip, in the Above view. The owner looks; no number decides this.
 
 **From plausible to accurate**
 
 - **Footage.** The owner records none. Use the reference videos: pick the frames of each trick (the survey lists the best ones by time). Run MediaPipe Hand Landmarker on them offline (21 landmarks, Apache-2.0). Fit the contacts, the follow fractions and the timing, and replace the hand-tuned numbers.
-- **Motion capture.** The DexterCap dataset (Apache-2.0 on its card) has marker capture of hands working a Rubik's cube. Its poses look like MANO parameters, and the MANO model is for non-commercial use only. Read joint positions; do not ship the model. Check the license before use.
+- **Motion capture.** The DexterCap dataset (Apache-2.0 on its card) has marker capture of hands working a 3x3 cube. Its poses look like MANO parameters, and the MANO model is for non-commercial use only. Read joint positions; do not ship the model. Check the license before use.
 - **Hand sizes.** Scale the bones from the 5th to the 95th percentile (ANSUR II).
 - **Left-handed.** Mirror the scene and the algorithm.
 
