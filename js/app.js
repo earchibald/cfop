@@ -122,7 +122,7 @@ function view3D(){const c=VIEW_CAMS[view.cam];return viewMirrors()?{yaw:view.yaw
 function drawMain(){
   const fw=view.mode!=='net'&&typeof ftWanted==='function'&&ftWanted(); // the hands of the Fingers tab (js/fingers.js): the picture stays square to the hold
   const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=!fw&&typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
-  const hs=fw?ftScene(v):null,box=hs?hs.box:'0 0 400 360',wrap=s=>hs?`<defs>${hs.defs}</defs><g class="hback">${hs.back}</g>${s}<g class="hfront">${hs.front}</g>`:s;
+  const hs=fw?ftScene(v):null,box=hs?hs.box:'0 0 400 360',wrap=s=>hs?`<defs>${hs.defs}</defs><g class="hback">${hs.back}</g>${s}${hs.mid||''}<g class="hfront">${hs.front}</g>`:s;
   const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=typeof crossFindCls==='function'?crossFindCls():null;
   const fd=(g,base=fadeSet)=>{const t=ct(g);return t?{fade:t,dim:crossTrainDim()}:{fade:base};};
   if(view.mode==='net'){svg.setAttribute('viewBox','0 0 400 300');const g=H?applyAlg(displayedCube,H.moves).toFacelets():f;svg.innerHTML=renderNet(g,fd(g,H?null:fadeSet));}

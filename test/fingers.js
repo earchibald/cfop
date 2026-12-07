@@ -34,7 +34,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const pic=()=>$('#cube').innerHTML;
   assert.ok(/<g class="hback">/.test(pic())&&/<g class="hfront">/.test(pic()),'the hands under and over the cube');
   assert.ok(/class="hand handR"/.test(pic())&&/class="hand handL"/.test(pic()),'two hands');
-  assert.ok(pic().indexOf('hback')<pic().indexOf('<polygon')&&pic().lastIndexOf('hfront')>pic().indexOf('<polygon'),'the cube between them');
+  {const b=pic().slice(pic().indexOf('</defs>'));assert.ok(b.indexOf('hback')<b.indexOf('<polygon')&&b.lastIndexOf('hfront')>b.indexOf('<polygon'),'the cube between them');}
+  assert.ok(!/class="hmir"/.test(pic()),'no mirrors with Hidden faces off');run("ftSetView('iso')");run('setHidden(true)');assert.ok(/class="hmir"/.test(pic())&&/class="hmirh"/.test(pic()),'Hidden faces: the mirrors on plates, the fingers in them');run('setHidden(false)');run("ftSetView('front')");
   assert.notStrictEqual($('#cube').getAttribute('viewBox'),'0 0 400 360','a wider box for the hands');
   assert.strictEqual($('#ftView button[aria-pressed="true"]').dataset.view,'front','the Front view');assert.strictEqual(run('view.yaw'),-12);
   $('#ftView [data-view="back"]').click();assert.strictEqual(run('view.yaw'),-150,'Back turns the camera');assert.strictEqual(JSON.parse(w.localStorage.getItem('cw:ftHands')).view,'back','kept');
@@ -42,8 +43,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   press('t');assert.ok($('#cube').classList.contains('ftclear')&&$('#ftClearBtn').getAttribute('aria-pressed')==='true','T: see-through');press('t');assert.ok(!$('#cube').classList.contains('ftclear'),'and solid again');
   hb.click();assert.ok(!/class="hand /.test(pic())&&$('#ftTrainer').hidden,'Hands off: the cube alone');assert.strictEqual($('#cube').getAttribute('viewBox'),'0 0 400 360');hb.click();assert.ok(/class="hand /.test(pic()),'on again');
   // ---- the tricks ----
-  assert.strictEqual(run('FT_TRICKS.length'),26,'26 tricks');assert.strictEqual($$('#ftList .ft-grp').length,6,'in six groups');assert.strictEqual($$('#ftList .ft-row').length,26);
-  assert.ok(/0 of 26 learned/.test($('#ftCount').textContent));assert.ok(/Next in order: Home grip/.test($('#ftNextUp').textContent));
+  assert.strictEqual(run('FT_TRICKS.length'),28,'28 tricks');assert.strictEqual($$('#ftList .ft-grp').length,6,'in six groups');assert.strictEqual($$('#ftList .ft-row').length,28);
+  assert.ok(/0 of 28 learned/.test($('#ftCount').textContent));assert.ok(/Next in order: Home grip/.test($('#ftNextUp').textContent));
   assert.strictEqual($('#ftName').textContent,'Home grip','the tab opens on Home grip');assert.ok(/thumbs on the front/.test($('#ftSay').textContent),'with its words');
   assert.strictEqual(run('seqState.moves.length'),0);assert.ok(/^Fingers: /.test(run('seqState.drill')),'as a drill of its own');
   const pick=id=>$(`#ftList .ft-row[data-ft="${id}"] .ft-pick`).click();
@@ -61,7 +62,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   pick('regrip');run('ftPlay(false)');assert.ok($('#ftMoves .ft-tile.rg'),'the regrip trick shows a regrip');
   // status
   pick('R');run('ftPlay(false)');$('#ftStatus .stbtn').click();assert.strictEqual(run('llState.status["ft-R"]'),'learning','the status of a trick');
-  $('#ftStatus .stbtn').click();assert.ok(/1 of 26 learned/.test($('#ftCount').textContent),'counted when learned');assert.ok(/1 of 6/.test($$('#ftList .ft-grp summary')[1].textContent));
+  $('#ftStatus .stbtn').click();assert.ok(/1 of 28 learned/.test($('#ftCount').textContent),'counted when learned');assert.ok(/1 of 6/.test($$('#ftList .ft-grp summary')[1].textContent));
   // the scramble is kept
   press('1',{code:'Digit1'});await sleep(30);assert.strictEqual(d.body.dataset.tab,'cross');assert.strictEqual(run('seqState.moves.join(" ")').slice(0,scr.length),scr,'the scramble comes back on another tab');
   assert.ok(!/class="hand /.test(pic()),'and the hands go');assert.strictEqual(run('view.yaw'),run('VIEW_CAMS[store.get("cubeView","iso")]?VIEW_CAMS[store.get("cubeView","iso")].yaw:-32'),'the camera goes home');

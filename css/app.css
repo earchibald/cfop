@@ -1224,6 +1224,8 @@ button.ft-tile{cursor:pointer}button.ft-tile:hover{border-color:var(--accent)}
   .ft-seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
   #tab-fingers[data-ftsheet="tricks"] #ftDrill,#tab-fingers[data-ftsheet="drill"] #ftTricks{display:none}
 }
-body.fthands :is(#viewBtn,#hiddenBtn,#tiltBtn){display:none!important}
+body.fthands :is(#viewBtn,#tiltBtn){display:none!important}
+.hmir{fill:var(--bg,#111);stroke:var(--line,#444);stroke-width:1}
+.hmirh{opacity:.9}
 #tab-fingers [hidden]{display:none!important}
 .ft-src{display:block}.ft-src button{margin-left:6px}

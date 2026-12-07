@@ -196,30 +196,32 @@ function taper(A,ra,B,rb){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);if
   return `M${f1(A[0]+ra*q[0])},${f1(A[1]+ra*q[1])}L${f1(B[0]+rb*q[0])},${f1(B[1]+rb*q[1])}L${f1(B[0]+rb*p[0])},${f1(B[1]+rb*p[1])}L${f1(A[0]+ra*p[0])},${f1(A[1]+ra*p[1])}Z`;}
 // The two hands as SVG text. hands: buildHand results. o: cam (a point to camera space, z toward
 // the viewer), scale, cx, cy, turn ({mi, rad}) for the cube's boxes, lw the outline's width.
-// Returns {defs, back, front}: back goes under the cube's picture and front over it.
-function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.5,boxes=sceneBoxes(o.turn);
+// Returns {defs, back, front, hulls}: hulls are the cube's outlines on the screen; back goes under the cube's picture and front over it.
+// o.boxes: more boxes that hide a hand (a mirror's plate); `fronts` has, for each, the parts in front of it, to draw over it. For a mirror's picture of the hands: o.all (one
+// layer, in front, every piece with round ends), o.keep (a test on a part's middle), o.camDir (cam for a direction).
+function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.5,ALL=!!o.all,keep=o.keep,camD=o.camDir||cam,scene=sceneBoxes(o.turn),more=o.boxes||[],boxes=scene.concat(more),fronts=more.map(()=>[]);
   const P=p=>{const q=cam(p);return [cx+q[0]*S,cy-q[1]*S];};
-  const defs=[],layers={back:[],front:[]};
+  const defs=[],layers={back:[],front:[]},over=[],CID=(o.id||'hm')+'k';
   // the cube's outline on the screen, one convex shape per box
   const hulls=boxes.map(b=>{const pts=[];for(const i of [1,-1])for(const j of [1,-1])for(const k of [1,-1])pts.push(P(V.add(b.c,V.add(V.mul(b.ax[0],i*b.h[0]),V.add(V.mul(b.ax[1],j*b.h[1]),V.mul(b.ax[2],k*b.h[2]))))));
     pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,c)=>(a[0]-o[0])*(c[1]-o[1])-(a[1]-o[1])*(c[0]-o[0]),lo=[],up=[];
     for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
     for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
     return lo.slice(0,-1).concat(up.slice(0,-1));});
-  // how far a screen point is outside every outline (negative: inside one)
-  const outside=q=>Math.min(...hulls.map(h=>{let m=-1e9;const sg=H_SIGN(h);for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ey=b[1]-a[1],l=Math.hypot(ex,ey)||1;m=Math.max(m,((q[0]-a[0])*ey-(q[1]-a[1])*ex)/l*sg);}return m;}));
+  // how far a screen point is outside one outline (negative: inside it), and outside every outline of the cube
+  const outH=(h,q)=>{let m=-1e9;const sg=H_SIGN(h);for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ey=b[1]-a[1],l=Math.hypot(ex,ey)||1;m=Math.max(m,((q[0]-a[0])*ey-(q[1]-a[1])*ex)/l*sg);}return m;},outside=q=>Math.min(...hulls.slice(0,scene.length).map(h=>outH(h,q)));
   hands.forEach((h,hi)=>{const act=String(h.active||'').split(','),all=h.active==='all',base=all?'hw':'hf';
     // each group: {z, tone, parts:[{front, d, edge}]}; edge false: the part fills but draws no outline of its own
     const groups=[];
-    const part=(mid,d,edge=true,rad=0,lit='',soft=false)=>({front:inFront(mid,boxes,cam,-0.02)||outside(P(mid))>rad*S+lw+1,d,edge,lit,soft});
+    const part=(mid,d,edge=true,rad=0,lit='',soft=false)=>({front:ALL||(inFront(mid,scene,cam,-0.02)&&outside(P(mid))<=rad*S+lw+2),fx:more.map((b,j)=>inFront(mid,[b],cam,-0.02)||outH(hulls[scene.length+j],P(mid))>0),d:keep&&!keep(mid)?'':d,edge,lit,soft});
     // the lit side of a shape: a little smaller, moved up and to the left, so the far edge stays in shade
     const LK=0.17,lp=(q,rr)=>[q[0]-rr*LK*0.75,q[1]-rr*LK*0.75];
     const shape=(s,edge=true,cut=1)=>{if(s.soft)edge=false;if(s.c){const q=P(s.c),rr=s.r*S;return [part(s.c,circ(q,rr),edge,s.r,circ(lp(q,rr),rr*(1-LK)),!!s.soft)];}
       // a cone in pieces along its length, so the cube's edge can come between them
       const out=[];for(let i=0;i<cut;i++){const t0=i/cut,t1=(i+1)/cut,a=V.lerp(s.a,s.b,t0),b=V.lerp(s.a,s.b,t1),ra=s.ra+(s.rb-s.ra)*t0,rb=s.ra+(s.rb-s.ra)*t1;
-        const A=P(a),B=P(b),RA=ra*S,RB=rb*S;out.push(part(V.lerp(a,b,0.5),taper(A,RA,B,RB)+(i?circ(A,RA):''),edge,V.len(V.sub(b,a))/2+Math.max(ra,rb),
+        const A=P(a),B=P(b),RA=ra*S,RB=rb*S;out.push(part(V.lerp(a,b,0.5),taper(A,RA,B,RB)+(i||ALL?circ(A,RA):'')+(ALL?circ(B,RB):''),edge,V.len(V.sub(b,a))/2+Math.max(ra,rb),
           taper(lp(A,RA),RA*(1-LK),lp(B,RB),RB*(1-LK))+(i?circ(lp(A,RA),RA*(1-LK)):''),!!s.soft));}return out;};
-    const pz=cam(h.palmC)[2],faces=cam(h.n)[2]>0;
+    const pz=cam(h.palmC)[2],faces=camD(h.n)[2]>0;
     groups.push({z:pz+(faces?-0.6:0.6),tone:toneOf(base,pz),parts:h.palm.flatMap(s=>shape(s,true,s.c?1:3))});
     for(const name of FINGERS){const d=h.digits[name],on=act.includes(name),k=on?'ha':base,parts=[],extra=[];
       const z=(cam(d.pts[1])[2]+cam(d.pts[2])[2]+cam(d.pts[3])[2])/3;
@@ -230,28 +232,52 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
         parts.push(...shape({c:d.pts[i+1],r:d.r[i+1]}));}
       if(name==='thumb')parts.push(...shape({c:d.pts[1],r:d.r[1]},false));
       // the nail, on the back of the last bone, where the back looks at the camera
-      const sdir=V.norm(V.sub(d.pts[3],d.pts[2])),dors=V.norm(V.cross(sdir,d.ax)),vis=cam(dors)[2];
+      const sdir=V.norm(V.sub(d.pts[3],d.pts[2])),dors=V.norm(V.cross(sdir,d.ax)),vis=camD(dors)[2];
       if(vis>0.12){const len=V.len(V.sub(d.pts[3],d.pts[2])),rr=d.r[3]*1.02,c=V.add(d.pts[2],V.mul(sdir,len*0.62+rr*0.15)),hl=len*0.3+rr*0.25,hw=rr*0.62,pts=[];
         for(let i=0;i<12;i++){const a=i/12*2*Math.PI,u=Math.cos(a),w=Math.sin(a),lift=Math.sqrt(Math.max(0,1-Math.pow(w*hw/rr,2)))*(u>0.3?1-0.35*(u-0.3):1);
           pts.push(P(V.add(c,V.add(V.mul(sdir,hl*u),V.add(V.mul(d.ax,hw*w),V.mul(dors,rr*lift))))));}
-        extra.push({front:inFront(V.add(c,V.mul(dors,rr)),boxes,cam,-0.02),svg:`<polygon class="hnail" points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" opacity="${Math.min(1,(vis-0.12)*2.2).toFixed(2)}"/>`});}
+        if(!keep||keep(c))extra.push({front:ALL||inFront(V.add(c,V.mul(dors,rr)),boxes,cam,-0.02),svg:`<polygon class="hnail" points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" opacity="${Math.min(1,(vis-0.12)*2.2).toFixed(2)}"/>`});}
       groups.push({z,tone:toneOf(k,on?z:pz),parts,extra});}
     // the forearm fades out toward the elbow: one group under the hand, through a mask
     const A=P(h.armAx[0]),B=P(h.armAx[1]),id=(o.id||'hm')+hi,arm=h.arm.flatMap(s=>shape(s,false,4));
     defs.push(`<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}"><stop offset="0.3" stop-color="#fff"/><stop offset="0.95" stop-color="#000"/></linearGradient>`
       +`<mask id="${id}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#${id}g)"/></mask>`);
     groups.sort((a,b)=>a.z-b.z);
-    for(const L of ['back','front']){const fr=L==='front',sel=g=>g.parts.filter(p=>p.front===fr&&p.d),buf=[];
-      {const ps=arm.filter(p=>p.front===fr&&p.d),d=ps.map(p=>p.d).join(''),t=toneOf(base,pz);
-        if(ps.length)buf.push(`<g mask="url(#${id})"><path class="hl" d="${d}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/><path class="hfill" d="${d}" fill="${shade(t)}"/><path class="hfill" d="${ps.map(p=>p.lit).join('')}" fill="${t}"/></g>`);}
-      // the whole hand's outline first, so a digit runs into the palm with no line between them
-      for(const g of groups){const ps=sel(g).filter(p=>!p.soft);if(ps.length)buf.push(`<path class="hl" d="${ps.map(p=>p.d).join('')}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/>`);}
-      for(const g of groups){const ps=sel(g);if(!ps.length&&!(g.extra||[]).some(x=>x.front===fr))continue;const ed=ps.filter(p=>p.edge);
-        if(ed.length)buf.push(`<path class="hl" d="${ed.map(p=>p.d).join('')}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/>`);
-        if(ps.length)buf.push(`<path class="hfill" d="${ps.map(p=>p.d).join('')}" fill="${shade(g.tone)}"/><path class="hfill" d="${ps.map(p=>p.lit).join('')}" fill="${g.tone}"/>`);
-        for(const x of g.extra||[])if(x.front===fr)buf.push(x.svg);}
-      if(buf.length)layers[L].push(`<g class="hand hand${h.side}">${buf.join('')}</g>`);}});
-  return {defs:defs.join(''),back:layers.back.join(''),front:layers.front.join('')};}
+    // One layer: the arm, the whole hand's outline (so a digit runs into the palm with no line between
+    // them), then each group far to near: its outline, its fill in shade, and the same shape in the lit
+    // tone moved up and to the left inside it, so the shade is one band on the far edge of the group.
+    const KS=S*0.085;let uid=0;
+    // g.pid: the whole group's shape, from the back layer: the front layer takes its lit side from it, so a cut makes no band of shade
+    const fills=(ps,tone,g,whole)=>{const n=id+'s'+(uid++);if(whole)g.pid=n;
+      if(!whole&&g.pid)return `<clipPath id="${n}c"><path d="${ps.map(p=>p.d).join('')}"/></clipPath><g clip-path="url(#${n}c)"><use href="#${g.pid}" class="hfill" fill="${shade(tone)}"/><g clip-path="url(#${g.pid}c)"><use href="#${g.pid}" class="hfill" fill="${tone}" transform="translate(${f1(-KS)},${f1(-KS)})"/></g></g>`;
+      return `<clipPath id="${n}c"><path id="${n}" d="${ps.map(p=>p.d).join('')}"/></clipPath><use href="#${n}" class="hfill" fill="${shade(tone)}"/><g clip-path="url(#${n}c)"><use href="#${n}" class="hfill" fill="${tone}" transform="translate(${f1(-KS)},${f1(-KS)})"/></g>`;};
+    const nails=[];
+    const layer=(ok,whole,cl)=>{const HL=`class="hl"${cl?` clip-path="url(#${cl})"`:''}`;const sel=g=>g.parts.filter(p=>p.d&&ok(p)),buf=[];
+      {const ps=arm.filter(p=>p.d&&ok(p)),d=ps.map(p=>p.d).join(''),t=toneOf(base,pz);
+        if(ps.length)buf.push(`<g mask="url(#${id})"><path ${HL} d="${d}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/><path class="hfill" d="${d}" fill="${shade(t)}"/><path class="hfill" d="${ps.map(p=>p.lit).join('')}" fill="${t}"/></g>`);}
+      for(const g of groups){const ps=sel(g).filter(p=>!p.soft);if(ps.length)buf.push(`<path ${HL} d="${ps.map(p=>p.d).join('')}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/>`);}
+      for(const g of groups){const ps=sel(g),ex=(g.extra||[]).filter(x=>ALL||(whole&&!x.front));if(whole===false)nails.push(...(g.extra||[]).filter(x=>x.front).map(x=>x.svg));if(!ps.length&&!ex.length)continue;const ed=ps.filter(p=>p.edge);
+        if(ed.length)buf.push(`<path ${HL} d="${ed.map(p=>p.d).join('')}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/>`);
+        if(ps.length)buf.push(fills(ps,g.tone,g,whole));
+        for(const x of ex)buf.push(x.svg);}
+      return buf.length?`<g class="hand hand${h.side}">${buf.join('')}</g>`:'';};
+    // back: the whole hand, the cube is drawn over it. front: the parts in front of a box, cut to the
+    // boxes' outlines below, so no part ends in a line of its own where the hand goes behind the cube.
+    if(!ALL){const b=layer(()=>true,true);if(b)layers.back.push(b);}
+    const f=layer(p=>p.front,false,CID+'x');if(f)layers.front.push(f);more.forEach((b,j)=>{const x=layer(p=>p.fx[j],null,CID+j+'x');if(x)fronts[j].push(x);});if(nails.length)over.push(`<g class="hand hand${h.side}">${nails.join('')}</g>`);});
+  // each outline a little larger (every edge out by 3), so no line of the cube shows at its edge
+  const grow=h=>{const c=h.reduce((a,p)=>[a[0]+p[0]/h.length,a[1]+p[1]/h.length],[0,0]);let rin=1e9;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ey=b[1]-a[1];rin=Math.min(rin,Math.abs((c[0]-a[0])*ey-(c[1]-a[1])*ex)/(Math.hypot(ex,ey)||1));}
+    const k=1+3/Math.max(rin,1);return h.map(p=>f1(c[0]+(p[0]-c[0])*k)+','+f1(c[1]+(p[1]-c[1])*k)).join(' ');};
+  // the parts in front of each of o.boxes, cut to that box's outline
+  // An outline is cut at the box's own outline, and a fill a little past it: a dark line under a fill
+  // would show as a hair at a shared cut.
+  const exact=h=>h.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+  const cid=CID,fr=fronts.map((f,j)=>{if(!f.length)return '';const h=hulls[scene.length+j];defs.push(`<clipPath id="${cid}${j}"><polygon points="${grow(h)}"/></clipPath><clipPath id="${cid}${j}x"><polygon points="${exact(h)}"/></clipPath>`);return `<g clip-path="url(#${cid}${j})">${f.join('')}</g>`;});
+  if(!ALL&&layers.front.length){
+    defs.push(`<clipPath id="${cid}">${hulls.slice(0,scene.length).map(h=>`<polygon points="${grow(h)}"/>`).join('')}</clipPath><clipPath id="${cid}x">${hulls.slice(0,scene.length).map(h=>`<polygon points="${exact(h)}"/>`).join('')}</clipPath>`);
+    layers.front=[`<g clip-path="url(#${cid})">${layers.front.join('')}</g>`];}
+  layers.front.push(...over); // the nails in front of the cube, whole
+  return {defs:defs.join(''),back:layers.back.join(''),front:layers.front.join(''),fronts:fr,hulls:hulls.slice(0,scene.length)};}
 
 return {MM,V,rotR,matAxis,mv,mm,I3,MIR,mirM,axisAngle,MOVE_AX,MOVE_RE,moveInfo,DIGITS,FINGERS,digitBase,solveDigit,frame,frameMul,
   FACE_N,contactPt,contactTarget,tipOff,HOME,BRACE,boxPen,fitGrip,rig,buildHand,sceneBoxes,inFront,handsSVG,TONES,LINE};

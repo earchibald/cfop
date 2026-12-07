@@ -212,7 +212,9 @@ Built:
 
 - The hands on the page's cube on the Fingers tab, solid and gray, with See-through as a switch. They follow any moves on the player.
 - Five views: Front, Above, Isometric, Back, Under.
-- Tricks: 26 tricks in six groups, each with its status, its fingering and its words. The fingering and the words come from the engine, not from fixed text.
+- The mirrors (1.89): with Hidden faces on, the faces that look away show on dark plates behind the cube, with the fingers on them. There is no mirror on the left or the right, because an arm goes through it.
+- F2 and D2 (1.89).
+- Tricks: 28 tricks in six groups, each with its status, its fingering and its words. The fingering and the words come from the engine, not from fixed text.
 - Check any algorithm: typed moves, or an OLL or PLL case.
 - Six drills: One trick, Trigger ×6, Double flicks, Metronome, Weak hand, Speed test. The user counts or stops the clock.
 - The phone stage, and keys 4 to 6.

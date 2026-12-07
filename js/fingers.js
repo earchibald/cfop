@@ -34,7 +34,7 @@ const FT_GROUPS=[
     {id:'regrip',name:'Regrip',alg:'R R R',start:{R:0,L:0},say:'A hand that cannot turn farther lets go and goes back to home grip. A regrip costs more time than a turn. Good fingering keeps regrips rare.'}]],
   ['Wrist turns: R and L',[{id:'R',alg:'R'},{id:'Rp',alg:"R'"},{id:'R2',alg:'R2'},{id:'L',alg:'L'},{id:'Lp',alg:"L'"},{id:'L2',alg:'L2'}]],
   ["Top flicks: U and U'",[{id:'U',alg:'U'},{id:'Up',alg:"U'"}]],
-  ['Front and bottom: F and D',[{id:'F',alg:'F'},{id:'Fp',alg:"F'"},{id:'D',alg:'D'},{id:'Dp',alg:"D'"}]],
+  ['Front and bottom: F and D',[{id:'F',alg:'F'},{id:'Fp',alg:"F'"},{id:'F2',alg:'F2'},{id:'D',alg:'D'},{id:'Dp',alg:"D'"},{id:'D2',alg:'D2'}]],
   ['Triggers',[{id:'sexy',name:'Sexy move',alg:"R U R' U'"},{id:'lsexy',name:'Left sexy move',alg:"L' U' L U"},{id:'sledge',name:'Sledgehammer',alg:"R' F R F'"},{id:'lsledge',name:'Left sledgehammer',alg:"L F' L' F"},
     {id:'sune',name:'Sune',alg:"R U R' U R U2 R'"},{id:'lsune',name:'Left Sune',alg:"L' U' L U' L' U2 L"},{id:'antisune',name:'Antisune',alg:"R U2 R' U' R U' R'"},{id:'lantisune',name:'Left Antisune',alg:"L' U2 L U L' U L"}]],
   ['Double flicks and the middle slice',[{id:'U2',alg:'U2'},{id:'Mp',alg:"M'"},{id:'M2',alg:'M2'}]]];
@@ -83,24 +83,45 @@ function ftAnimMs(){FT.dir=0;FT.step=-1;FT.ms=0;if(!ftWanted())return 0;const pr
 // The hands for the picture drawMain is about to draw: {box, defs, back, front, t}. v: the view
 // (yaw, pitch, scale); the mirrors go, and the scale is the hands' own. t: how far the layer in a
 // part turn has turned, as the trick turns it (a finger gets there before the layer moves).
+// The mirrors with the hands on (Hidden faces): each face that looks away, FT_MIR.dist out, on a dark plate
+// (in the back layer, over the hands behind it), and over its stickers the fingers on that face, as a
+// mirror shows them: the parts within `near` of the face, their height cut to `flat`, inside the plate.
+// No mirror on the left or the right: an arm goes through it.
+const FT_MIR={dist:4.3,frame:0.7,flat:0.45,near:0.85,min:0.5};
+function ftMirrors(cam){const out=[];if(!hiddenOn())return out;const D=1.5+FT_MIR.dist,H=1.5+FT_MIR.frame,V=HANDS.V;
+  for(let i=1;i<3;i++)for(const s of [1,-1]){const m=[0,0,0];m[i]=s;const q=cam(m);if(q[2]>-0.02||Math.hypot(q[0],q[1])<FT_MIR.min)continue;
+    const r=[0,0,0],d=[0,0,0];r[(i+1)%3]=1;d[(i+2)%3]=1;const c=V.mul(m,D);
+    out.push({m,D,box:{c,ax:[r,d,m],h:[H,H,0.02]},pts:[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>V.add(c,V.add(V.mul(r,a*H),V.mul(d,b*H))))});}
+  return out;}
 function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!prog)return null;
   const moving=anim.move&&anim.t<1&&FT.dir&&FT.step>=0;let time,t=null;
   if(moving){const x=Math.acos(1-2*Math.min(1,Math.max(0,anim.t)))/Math.PI;time=FINGERING.timeOf(prog,FT.step,FT.dir>0?x:1-x);}
   else time=FINGERING.timeOf(prog,seqState.idx,0);
   const fr=FINGERING.frameAt(prog,time),cam=p=>rot3(p,v.yaw,v.pitch),cx=200,cy=185;
   if(moving){const f=fr.step.kind==='move'&&fr.step.index===FT.step&&fr.turn&&fr.turn.mi.rad?fr.turn.rad/fr.turn.mi.rad:0;t=FT.dir>0?f:1-f;}
-  const hs=HANDS.handsSVG(fr.hands,{cam,scale:v.scale,cx,cy,turn:fr.turn,lw:1.3,id:'fth'});
-  let arrows='';const f1=n=>n.toFixed(1),P=p=>{const q=cam(p);return [cx+q[0]*v.scale,cy-q[1]*v.scale];};
+  const mirs=ftMirrors(cam),f1=n=>n.toFixed(1),P=p=>{const q=cam(p);return [cx+q[0]*v.scale,cy-q[1]*v.scale];};
+  if(mirs.length){v.hidden=true;v.hiddenDist=FT_MIR.dist;v.hiddenMin=FT_MIR.min;v.hiddenAx=[1,2];}
+  const hs=HANDS.handsSVG(fr.hands,{cam,scale:v.scale,cx,cy,turn:fr.turn,lw:1.3,id:'fth',boxes:mirs.map(m=>m.box)});
+  let arrows='',plates='',mid='',defs=hs.defs;
+  if(mirs.length){const V=HANDS.V,k=FT_MIR.flat,pl=h=>h.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+    // not over the cube: one cut per outline of the cube
+    hs.hulls.forEach((h,j)=>{defs+=`<clipPath id="ftx${j}"><path clip-rule="evenodd" d="M-3000,-3000H5000V5000H-3000ZM${h.map(p=>f1(p[0])+','+f1(p[1])).join('L')}Z"/></clipPath>`;});
+    mirs.forEach((M,i)=>{const m=M.m,pts=pl(M.pts.map(P));plates+=`<polygon class="hmir" points="${pts}"/>`;defs+=`<clipPath id="ftp${i}"><polygon points="${pts}"/></clipPath>`;
+      const camM=p=>{const w=V.dot(p,m);return cam(V.add(p,V.mul(m,M.D-k*(w-1.5)-w)));},camDir=d=>cam(V.sub(d,V.mul(m,(1+k)*V.dot(d,m))));
+      const g=HANDS.handsSVG(fr.hands,{cam:camM,camDir,scale:v.scale,cx,cy,lw:1.1,id:'ftm'+i,all:true,keep:p=>{const w=V.dot(p,m);return w>1.4&&w<1.5+FT_MIR.near;}});
+      const cut=s=>{hs.hulls.forEach((h,j)=>{s=`<g clip-path="url(#ftx${j})">${s}</g>`;});return s;};
+      if(g.front){defs+=g.defs;mid+=`<g class="hmirh" clip-path="url(#ftp${i})">${cut(g.front)}</g>`;}
+      if(hs.fronts[i])mid+=cut(hs.fronts[i]);});} // then the hands in front of the plate
   for(const a of fr.arrows){const A=P(a.p),B=P(HANDS.V.add(a.p,HANDS.V.mul(a.dir,0.95))),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
     arrows+=`<g class="harr"><line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0]-ux*6)}" y2="${f1(B[1]-uy*6)}"/><polygon points="${f1(B[0])},${f1(B[1])} ${f1(B[0]-ux*11-uy*6)},${f1(B[1]-uy*11+ux*6)} ${f1(B[0]-ux*11+uy*6)},${f1(B[1]-uy*11-ux*6)}"/></g>`;}
   if(moving&&fr.say&&fr.say!==FT.say)ftSay(fr.say);
-  return {box:FT_BOX,defs:hs.defs,back:hs.back,front:hs.front+arrows,t};}
+  return {box:FT_BOX,defs,back:hs.back+plates,mid,front:hs.front+arrows,t};}
 function ftSay(text){FT.say=text;const el=$('#ftSay');if(el&&el.textContent!==text)el.textContent=text;}
 function ftHandsDraw(){const b=$('#ftHandsBtn'),g=$('#ftView'),c=$('#ftClearBtn'),box=$('#ftTrainer'),svg=$('#cube');if(!b)return;
   b.setAttribute('aria-pressed',String(FT.hands));b.title=FT.hands?'Show two gray hands on the cube. Press to hide them':'Show two gray hands on the cube';
   box.hidden=!FT.hands;for(const x of g.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.view===FT.view));
   c.setAttribute('aria-pressed',String(FT.clear));c.title=FT.clear?'The hands are see-through. Press to make them solid again (T)':'Show the cube through the hands in front of it (T)';
-  svg.classList.toggle('ftclear',FT.clear&&ftOnTab());document.body.classList.toggle('fthands',FT.hands&&ftOnTab());} // body.fthands: the hands' own views stand in for the View, Hidden faces and Tilt chips
+  svg.classList.toggle('ftclear',FT.clear&&ftOnTab());document.body.classList.toggle('fthands',FT.hands&&ftOnTab());} // body.fthands: the hands' own views stand in for the View and Tilt chips; Hidden faces stays, for the mirrors
 function ftSetView(id){if(!FT_VIEWS[id])return;FT.view=id;ftSave();if(ftOnTab()){view.yaw=FT_VIEWS[id].yaw;view.pitch=FT_VIEWS[id].pitch;}ftHandsDraw();drawMain();}
 function ftNextView(){const ks=Object.keys(FT_VIEWS);ftSetView(ks[(ks.indexOf(FT.view)+1)%ks.length]);}
 function ftSetHands(on){FT.hands=!!on;ftSave();ftHandsDraw();drawMain();}
