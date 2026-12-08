@@ -101,7 +101,7 @@ function ftMirrors(cam){const out=[];if(!hiddenOn())return out;const D=1.5+FT_MI
 // finger that drives pushes it). A fingertip touches when it is within FT_TOUCH of a face (a cubie is 1 wide), so one lifted
 // clear of a turning layer touches none. In a part turn (mv, t: the picture's move and how far) a fingertip on the turning
 // layer is turned back with it, as the picture's stickers are numbered where they started.
-const FT_TOUCH=0.14;
+const FT_TOUCH=0.14,FT_ALONG=8;
 function ftTouch(fr,mv,t){const g=mv&&t?moveGeom(mv,3):null,out=new Map(),dot=(u,w)=>u[0]*w[0]+u[1]*w[1]+u[2]*w[2];
   const cell=(q,r)=>{let a=0;for(let i=1;i<3;i++)if(Math.abs(q[i])>Math.abs(q[a]))a=i;
     if(Math.abs(q[a])-1.5>r+FT_TOUCH)return null;for(let i=0;i<3;i++)if(i!==a&&Math.abs(q[i])>1.5+r*0.5)return null;
@@ -109,10 +109,12 @@ function ftTouch(fr,mv,t){const g=mv&&t?moveGeom(mv,3):null,out=new Map(),dot=(u
     return {idx:9*f+3*(dot(c,G.d)+1)+dot(c,G.r)+1,c};};
   const turns=c=>{if(!g)return false;const k=Math.round(dot(c,g.n.map(Math.abs))+1);return g.depths.includes(g.n[0]+g.n[1]+g.n[2]>0?2-k:k);};
   for(const h of fr.hands){const act=String(h.active||'').split(',');
-    for(const n of HANDS.FINGERS){const d=h.digits[n],p=d.pts[3],r=d.r[3];let hit=null;
-      if(g){const x=cell(rotAxis(p,g.n,-g.deg*t),r);if(x&&turns(x.c))hit=x;}
-      if(!hit){const x=cell(p,r);if(x&&!turns(x.c))hit=x;}
-      if(hit){const k=act.includes(n)?'ftd':'ftt';if(k==='ftd'||!out.has(hit.idx))out.set(hit.idx,k);}}}
+    // 1.92.2: not the fingertip alone. Points along the last two bones, so a thumb that lies across two stickers to hold the cube marks both; the fingertip itself last, and only it pushes
+    for(const n of HANDS.FINGERS){const d=h.digits[n];
+      for(let s=0;s<=FT_ALONG;s++){const u=1+2*s/FT_ALONG,i=Math.min(2,Math.floor(u)),w=u-i,p=d.pts[i].map((x,a)=>x+(d.pts[i+1][a]-x)*w),r=d.r[i]+(d.r[i+1]-d.r[i])*w;let hit=null;
+        if(g){const x=cell(rotAxis(p,g.n,-g.deg*t),r);if(x&&turns(x.c))hit=x;}
+        if(!hit){const x=cell(p,r);if(x&&!turns(x.c))hit=x;}
+        if(hit){const k=s===FT_ALONG&&act.includes(n)?'ftd':'ftt';if(k==='ftd'||!out.has(hit.idx))out.set(hit.idx,k);}}}}
   return out;}
 function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!prog)return null;
   const moving=anim.move&&anim.t<1&&FT.dir&&FT.step>=0;let time,t=null;

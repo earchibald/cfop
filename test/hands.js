@@ -72,4 +72,11 @@ assert.strictEqual(arm.inner,8,'four knuckles, three webs and the thumb\'s knuck
     var o={cam:cam,scale:50,cx:200,cy:185,lw:1.3,id:'t'},a=HANDS.handsSVG(L,Object.assign({turn:fr.turn},o)).front,b=HANDS.handsSVG(L,o).front;if(a!==b)bad.push(+u.toFixed(2));}
   return bad;})()`);
   assert.deepStrictEqual(same,[],'the hand that holds keeps every part over the cube through R2: '+same);}
+// ---- wide turns (1.92.2): r, r', l, l' are wrist turns of two layers, and no fingertip of the hand that holds is on a layer that turns ----
+{const wide=j(`['r',"r'",'l',"l'"].map(function(m){var p=FINGERING.plan(m,{R:0,L:0}),st=p.steps.find(function(s){return s.kind==='move';}),bad=[];
+  for(var u=0.1;u<0.95;u+=0.05){var fr=FINGERING.frameAt(p,FINGERING.timeOf(p,0,u)),o=fr.hands.find(function(h){return h.side!==st.trick.hand;});
+    HANDS.FINGERS.forEach(function(n){var x=o.digits[n].pts[3][0];if(st.trick.hand==='R'?x>-0.5:x<0.5)bad.push(n+'@'+u.toFixed(2));});}
+  return {m:m,kind:st.trick&&st.trick.kind,hand:st.trick&&st.trick.hand,layers:st.mi.layers.length,bad:bad};})`);
+  for(const w of wide){assert.strictEqual(w.kind,'wrist',w.m+' is a wrist turn');assert.strictEqual(w.hand,w.m[0]==='r'?'R':'L',w.m+' by its own hand');assert.strictEqual(w.layers,2,w.m+' turns two layers');
+    assert.deepStrictEqual(w.bad,[],w.m+': the hand that holds keeps its fingertips off the layers that turn: '+w.bad);}}
 console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture, the gloves, the forearm ok');

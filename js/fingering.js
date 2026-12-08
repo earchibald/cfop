@@ -144,8 +144,9 @@ function frameAt(prog,t,rig){rig=rig||rig0();const st=prog.steps.find(s=>t>=s.t0
     if(!tr)rad=mi.rad*ease(seg(u,0.15,0.85));
     else if(tr.kind==='wrist'||tr.kind==='both'){const e=ease(seg(u,0.08,0.92));rad=mi.rad*e;const R=matAxis(mi.ax,rad);
       for(const side of tr.hand==='B'?['R','L']:[tr.hand]){turning.push(side);Q[side]=mm(R,st.Q[side]);for(const n of FINGERS)tg[side][n]=restWorld(rig,side,n,Q[side]);active[side]='all';}
-      // the other hand braces: its thumb moves over the front's center while the layer turns
-      if(tr.kind==='wrist'){const o=other(tr.hand),k=ease(seg(u,0,0.22))*(1-ease(seg(u,0.8,1)));
+      // the other hand braces: its thumb moves over the front's center while the layer turns. Not in a wide turn (1.92.2): the
+      // middle layer turns too, so the thumb stays on its own column
+      if(tr.kind==='wrist'&&!mi.wide){const o=other(tr.hand),k=ease(seg(u,0,0.22))*(1-ease(seg(u,0.8,1)));
         if(k>0&&st.w[o]===0)tg[o].thumb=V.lerp(tg[o].thumb,mv(Q[o],sideM(o,rig.brace.thumb)),k);}}
     else{const side=tr.hand,digits=tr.kind==='double'?tr.digits:[tr.digit];
       if(st.lean)QL[side]=mm(matAxis(WRIST_AX[side],st.lean*ease(seg(u,0.02,0.28))*(1-ease(seg(u,0.84,1)))),Q[side]);
