@@ -230,15 +230,15 @@ Not built:
 - Calibration from footage, the hand-size slider, left-handed mirroring.
 - The look of the hands is better than the prototype's, but the thumb's angle to the cube still needs work by eye.
 
-### Clean joins: the plan (not built)
+### Clean joins: the plan (steps 1 to 3 built in 1.91)
 
 The hands are still rough in three places: at the joints, where a digit meets the palm, and in the forearm during a wrist turn. The camera has no perspective, so a ball is a circle and a cone is its two tangent lines: the pieces are exact, and the roughness is in how they are put together. Measured on R U R' U': in a 90° wrist turn the wrist moves 113 mm while the elbow point stays, so the hand bends up to 121° off the forearm, and only 27° of the turn is roll of the forearm.
 
 In build order, the smallest change with the largest gain first:
 
-1. **The forearm follows the hand.** Keep the home direction of the forearm in the hand's frame. Each frame, turn from that direction toward the fixed elbow, and stop at about 45° of wrist bend. The elbow is never in the picture, so only the direction matters.
-2. **The bases of the digits belong to the palm.** Put the first 40% of each finger's first bone, and the thumb's knuckle ball, in the palm's group, so there is no step of tone and no disc there. Add one ball between each two fingers for the web. Start a digit's outline where it leaves the palm's outline.
-3. **The forearm as one tube that twists.** Six stations from the wrist to the elbow, each an ellipse. The wrist end turns with the hand and the elbow end does not, as the radius turns round the ulna. The outline is the half width of each ellipse on the screen. The cuff is a band between two stations. One or two lines along the sleeve show the twist.
+1. **The forearm follows the hand.** (Built, 1.91: `ARM_BEND`, `armHome`; the limit is soft, so the forearm never stops with a jolt.) Keep the home direction of the forearm in the hand's frame. Each frame, turn from that direction toward the fixed elbow, and stop at about 45° of wrist bend. The elbow is never in the picture, so only the direction matters.
+2. **The bases of the digits belong to the palm.** (Built, 1.91, as palm pieces marked `inner`: the four knuckles, a web between each two fingers and the thumb's knuckle fill and take part in the hand's outline, but draw no line inside the hand; the back of the thumb's knuckle has the glove's color.) Put the first 40% of each finger's first bone, and the thumb's knuckle ball, in the palm's group, so there is no step of tone and no disc there. Add one ball between each two fingers for the web. Start a digit's outline where it leaves the palm's outline.
+3. **The forearm as one tube that twists.** (Built, 1.91: `ARM_T`, `ARM_TWIST`, `ARM_SHOWN`; the sleeve keeps one color in a wrist turn.) Six stations from the wrist to the elbow, each an ellipse. The wrist end turns with the hand and the elbow end does not, as the radius turns round the ulna. The outline is the half width of each ellipse on the screen. The cuff is a band between two stations. One or two lines along the sleeve show the twist.
 4. **Each digit as one swept outline.** About 16 stations along the bones, with a short arc in place of each joint ball. The outline points come from the center, the radius and its rate of change at each station. Where the inside of a bend folds over, the crossing point is the crease: draw a short line there. The glove's back, its seams and the fingertip's pad come from the same stations, so their straight facets go.
 5. **Fillets in the palm.** An arc that touches two circles, for the named pairs where two balls of different size meet. Then the web of the thumb as one wedge of three balls.
 6. **Only if seams still show:** the palm's outline as the contour of a blended distance field.

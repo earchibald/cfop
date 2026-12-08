@@ -52,4 +52,17 @@ assert.deepStrictEqual(gl.d,{glove:'#7a8094',tip:'#40d6ce'},'the gloves\' two co
 assert.deepStrictEqual(gl.set,{glove:'#808080',tip:'#ff00ff'},'two colors set');assert.deepStrictEqual(gl.back,gl.d,'and put back');
 assert.ok(/fill="#([0-9a-f]{2})00\1"/.test(gl.pic),'the fingertips\' pads in their color');assert.ok(/fill="#([0-9a-f]{2})\1\1"/.test(gl.pic),'the glove in its color');
 assert.ok(!/<path[^>]*fill="#[0-9a-f]{6}"[^>]*opacity/.test(gl.pic),'no see-through fill on a hand');
-console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture, the gloves ok');
+// ---- the forearm ----
+// At home it points at the elbow. In a wrist turn it goes with the hand (it did not: the hand folded off it), it is
+// one tube of ovals, and the knuckles draw no line of their own inside the hand.
+const arm=j(`(function(){var R=HANDS.rig(),V=HANDS.V,dir=function(h){return V.norm(V.sub(h.armAx[1],h.armAx[0]));},h0=HANDS.buildHand('R',R.FH,R.home,null,R.elbow,R.press);
+  var p=FINGERING.plan("R U R' U'"),far=0,jump=0,last=null;
+  for(var i=0;i<=40;i++){var h=FINGERING.frameAt(p,FINGERING.timeOf(p,0,i/40)).hands[0],d=dir(h),a=Math.acos(Math.min(1,V.dot(d,dir(h0))))*180/Math.PI;if(a>far)far=a;
+    if(last){var s=Math.acos(Math.min(1,V.dot(d,last)))*180/Math.PI;if(s>jump)jump=s;}last=d;}
+  return {home:V.dot(dir(h0),V.norm(V.sub(R.elbow,h0.armAx[0]))),far:far,jump:jump,n:h0.arm.length,rim:h0.arm[0].rim.length,side:FINGERING.frameAt(p,0).hands[0].side,
+    inner:h0.palm.filter(function(s){return s.inner;}).length};})()`);
+assert.strictEqual(arm.side,'R');assert.ok(arm.home>0.999,'in the home grip the forearm points at the elbow');
+assert.ok(arm.far>35,'in a wrist turn the forearm goes with the hand: '+arm.far.toFixed(0)+' degrees');assert.ok(arm.jump<12,'and it does not jump: '+arm.jump.toFixed(1)+' degrees in a step');
+assert.strictEqual(arm.n,6,'the forearm is six stations');assert.strictEqual(arm.rim,24,'each an oval');
+assert.strictEqual(arm.inner,8,'four knuckles, three webs and the thumb\'s knuckle draw no line inside the hand');
+console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture, the gloves, the forearm ok');

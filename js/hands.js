@@ -129,6 +129,12 @@ let RIG=null;
 function rig(){if(RIG)return RIG;const home={},press={thumb:[0,0,-1]};for(const n of FINGERS)home[n]=contactTarget(n,HOME[n]);
   const fit=fitGrip({w:WRIST0,a:[-0.2,0.42,-0.88],n:[-0.95,0.05,-0.3]},home,press);
   return RIG={FH:fit.F,home,press,brace:{thumb:contactTarget('thumb',BRACE.thumb)},cost:fit.cost,elbow:ELBOW};}
+// The way to the elbow from the wrist in the home grip, in the hand's own frame (along a, b, n): the forearm's
+// direction while the wrist is straight. ARM_BEND: the most the wrist bends off it, in degrees.
+// ARM0.u: the way across the forearm in the home grip, which the elbow end keeps. ARM_TWIST: the most the forearm
+// twists between its ends, in degrees; ARM_SHOWN: the share of that twist in the part of the forearm in the picture.
+const ARM_BEND=45,ARM_TWIST=90,ARM_SHOWN=0.6,ARM_T=[-0.05,0.2,0.4,0.6,0.8,1];let ARM0=null;
+function armHome(){if(ARM0)return ARM0;const F=rig().FH,w=V.add(F.w,V.mul(F.b,-MM)),d=V.norm(V.sub(ELBOW,w));ARM0=[V.dot(d,F.a),V.dot(d,F.b),V.dot(d,F.n)];ARM0.u=V.norm(V.cross(d,F.n));return ARM0;}
 
 // ===== The hand as shapes =====
 // A hand to draw: each digit solved to its target, then the flesh as round shapes in space: balls
@@ -142,12 +148,15 @@ function buildHand(side,F,T,active,elbow,press){const M=side==='L'?MIR:p=>p,sol=
   const at=(da,db,dn)=>V.add(F.w,V.add(V.mul(F.a,da*MM),V.add(V.mul(F.b,db*MM),V.mul(F.n,dn*MM))));
   const kn=n=>digitBase(n,F),th=sol.thumb,r=mm=>mm*MM;
   const carp={index:at(16,15,0),middle:at(13,4,-1),ring:at(13,-7,-1),pinky:at(15,-17,0)};
-  const palm=[];let soft=false;const ball=(c,rr)=>palm.push({c:M(c),r:r(rr),soft}),cone=(a,ra,b,rb)=>palm.push({a:M(a),ra:r(ra),b:M(b),rb:r(rb),soft});
-  for(const n of ['index','middle','ring','pinky']){const g=DIGITS[n];cone(carp[n],13,kn(n),g.r[0]*1.04);ball(kn(n),g.r[0]*1.04);}
+  const palm=[];let soft=false,inner=false;const ball=(c,rr)=>palm.push({c:M(c),r:r(rr),soft,inner}),cone=(a,ra,b,rb)=>palm.push({a:M(a),ra:r(ra),b:M(b),rb:r(rb),soft,inner});
+  for(const n of ['index','middle','ring','pinky']){const g=DIGITS[n];cone(carp[n],13,kn(n),g.r[0]*1.04);inner=true;ball(kn(n),g.r[0]*1.04);inner=false;}   // the knuckle: no line of its own where the finger leaves it
   // between the knuckles, so the row is one edge
   for(const [p,q] of [['index','middle'],['middle','ring'],['ring','pinky']])cone(kn(p),DIGITS[p].r[0]*0.95,kn(q),DIGITS[q].r[0]*0.95);
+  // the web between each two fingers: skin a little way up from the knuckles, so the fingers do not part in a sharp notch
+  inner=true;for(const [p,q] of [['index','middle'],['middle','ring'],['ring','pinky']]){const m=V.lerp(kn(p),kn(q),0.5),up=V.norm(V.add(V.sub(sol[p].pts[1],kn(p)),V.sub(sol[q].pts[1],kn(q))));
+    ball(V.add(m,V.mul(up,r(5))),(DIGITS[p].r[0]+DIGITS[q].r[0])*0.4);}inner=false;
   cone(at(18,-22,5),14.5,at(64,-31,3),11.5);ball(at(18,-22,5),14.5);            // the pad on the pinky side
-  cone(th.pts[0],17,th.pts[1],13);ball(th.pts[0],17);ball(th.pts[1],13);       // the thumb's first bone, in its pad
+  cone(th.pts[0],17,th.pts[1],13);ball(th.pts[0],17);inner=true;ball(th.pts[1],13);inner=false;       // the thumb's first bone, in its pad
   ball(V.add(V.lerp(th.pts[0],th.pts[1],0.4),V.mul(F.n,r(4))),16.5);
   cone(V.lerp(th.pts[0],th.pts[1],0.45),13.5,V.lerp(carp.index,kn('index'),0.42),12);   // the thick of the pad, toward the palm
   // the web: skin from the thumb's knuckle to the index's, pulled in at its middle
@@ -159,9 +168,20 @@ function buildHand(side,F,T,active,elbow,press){const M=side==='L'?MIR:p=>p,sol=
   // the middle of the palm, filled
   cone(at(40,-12,2),16,at(40,10,2),16);cone(at(66,-14,0),13,at(66,12,0),13);
   out.palm=palm;out.palmC=M(at(50,0,0));out.n=M(F.n);
-  // the forearm, two tubes side by side from the wrist toward the elbow; it fades out
-  const w0=at(0,-1,0),toE=elbow?V.norm(V.sub(elbow,w0)):V.mul(F.a,-1),side2=V.norm(V.cross(toE,F.n)),e=V.add(w0,V.mul(toE,r(120)));
-  out.arm=[-1,1].map(s=>({a:M(V.add(w0,V.mul(side2,s*r(15)))),ra:r(17),b:M(V.add(e,V.mul(side2,s*r(17)))),rb:r(21)}));
+    // Its direction: as in the home grip, in the hand's frame, then turned toward the elbow, which stays put,
+  // by no more than ARM_BEND: a wrist bends that far and no farther, so in a wrist turn the forearm goes with the hand.
+  const w0=at(0,-1,0);let toE=V.mul(F.a,-1);
+  if(elbow){const k=armHome(),dH=V.norm(V.add(V.mul(F.a,k[0]),V.add(V.mul(F.b,k[1]),V.mul(F.n,k[2])))),dE=V.norm(V.sub(elbow,w0)),ang=Math.acos(Math.max(-1,Math.min(1,V.dot(dH,dE))));
+    if(ang<1e-4)toE=dE;else{const lim=ARM_BEND*D2R,t=lim*Math.tanh(ang/lim)/ang,sn=Math.sin(ang);toE=V.norm(V.add(V.mul(dH,Math.sin((1-t)*ang)/sn),V.mul(dE,Math.sin(t*ang)/sn)));}}
+  const side2=V.norm(V.cross(toE,F.n)),e=V.add(w0,V.mul(toE,r(120)));
+  // The forearm: one tube, an oval at each station (c its center, rim its edge, top the middle of its two flat
+  // sides, r its half thickness). The wrist end lies as the hand does; toward the elbow it twists back to the way the
+  // forearm lies in the home grip, as the two bones of a forearm cross when the hand turns over.
+  let uE=side2;if(elbow){const u0=armHome().u,p=V.sub(u0,V.mul(toE,V.dot(u0,toE)));if(V.len(p)>0.2)uE=V.norm(p);}
+  const lim=ARM_TWIST*D2R,tw=Math.max(-lim,Math.min(lim,Math.atan2(V.dot(V.cross(side2,uE),toE),V.dot(side2,uE))))*ARM_SHOWN,v0=V.cross(toE,side2);
+  out.arm=ARM_T.map(t=>{const a=tw*Math.max(0,t),u=V.add(V.mul(side2,Math.cos(a)),V.mul(v0,Math.sin(a))),v=V.cross(toE,u),c=V.add(w0,V.mul(toE,r(120)*t)),A=r(30+6*t),B=r(19+5*t),rim=[];
+    for(let k=0;k<24;k++){const q=k/24*2*Math.PI;rim.push(M(V.add(c,V.add(V.mul(u,A*Math.cos(q)),V.mul(v,B*Math.sin(q))))));}
+    return {c:M(c),rim,top:[M(V.add(c,V.mul(v,B))),M(V.sub(c,V.mul(v,B)))],r:B,R:A};});
   out.armAx=[M(w0),M(e)];
   return out;}
 
@@ -235,7 +255,7 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
     const part=(mid,d,edge=true,rad=0,lit='',soft=false)=>({front:ALL||(inFront(mid,scene,cam,-0.02)&&outside(P(mid))<=rad*S+lw+2),fx:more.map((b,j)=>inFront(mid,[b],cam,-0.02)||outH(hulls[scene.length+j],P(mid))>0),d:keep&&!keep(mid)?'':d,edge,lit,soft});
     // the lit side of a shape: a little smaller, moved up and to the left, so the far edge stays in shade
     const LK=0.17,lp=(q,rr)=>[q[0]-rr*LK*0.75,q[1]-rr*LK*0.75];
-    const shape=(s,edge=true,cut=1)=>{if(s.soft)edge=false;if(s.c){const q=P(s.c),rr=s.r*S;return [part(s.c,circ(q,rr),edge,s.r,circ(lp(q,rr),rr*(1-LK)),!!s.soft)];}
+    const shape=(s,edge=true,cut=1)=>{if(s.soft||s.inner)edge=false;if(s.c){const q=P(s.c),rr=s.r*S;return [part(s.c,circ(q,rr),edge,s.r,circ(lp(q,rr),rr*(1-LK)),!!s.soft)];}
       // a cone in pieces along its length, so the cube's edge can come between them
       const out=[];for(let i=0;i<cut;i++){const t0=i/cut,t1=(i+1)/cut,a=V.lerp(s.a,s.b,t0),b=V.lerp(s.a,s.b,t1),ra=s.ra+(s.rb-s.ra)*t0,rb=s.ra+(s.rb-s.ra)*t1;
         const A=P(a),B=P(b),RA=ra*S,RB=rb*S;out.push(part(V.lerp(a,b,0.5),taper(A,RA,B,RB)+(i||ALL?circ(A,RA):'')+(ALL?circ(B,RB):''),edge,V.len(V.sub(b,a))/2+Math.max(ra,rb),
@@ -270,7 +290,8 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
       for(let i=0;i<3;i++){sd[i]=nrm(V.sub(d.pts[i+1],d.pts[i]));dr[i]=nrm(V.cross(sd[i],ax));}
       const bc=glTone(GT.back,st,zt,'back');
       for(let i=i0;i<3;i++){const q=[];arc(d.pts[i],d.r[i],dr[i],ax,BACK_SPAN,q);arc(d.pts[i+1],d.r[i+1],dr[i],ax,BACK_SPAN,q);put(D,hullPath(q),bc);}
-      for(let i=i0;i<=3;i++){const q=[],p0=i===0?back:i===i0?dr[i]:dr[i-1],p1=i===3?sd[2]:dr[i];for(let k=0;k<=4;k++)arc(d.pts[i],d.r[i],mixn(p0,p1,k/4*(i===3?0.8:1)),ax,BACK_SPAN,q);put(D,hullPath(q),bc);}
+      for(let i=i0;i<=3;i++){const q=[],p0=i===0?back:i===i0?dr[i]:dr[i-1],p1=i===3?sd[2]:dr[i];for(let k=0;k<=4;k++)arc(d.pts[i],d.r[i],mixn(p0,p1,k/4*(i===3?0.8:1)),ax,BACK_SPAN,q);
+        if(name==='thumb'&&i===i0)for(let k=1;k<=4;k++)arc(d.pts[i],d.r[i],mixn(dr[i],V.mul(sd[i],-1),k/4),ax,BACK_SPAN,q);put(D,hullPath(q),bc);}
       // a seam across the back at each joint
       if(!ALL)for(let i=Math.max(1,i0);i<3;i++){if(i===i0&&name!=='thumb')continue;const dk=mixn(dr[i-1],dr[i],0.5);if(camD(dk)[2]>=-0.3)seam(D,arc(d.pts[i],d.r[i],dk,ax,BACK_SPAN-6,[]),0.75);}
       // the pad of the fingertip: the palm side of the last bone from CAP.from to the tip, and over the tip's end
@@ -283,7 +304,10 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
     if(ALL){const rest=groups.filter(g=>!g.on),act=groups.filter(g=>g.on).map(g=>({z:g.z,tone:g.back,parts:g.parts}));
       groups.length=0;groups.push({z:Math.min(...rest.map(g=>g.z)),tone:glTone(GT.back,base,pz,'back'),parts:rest.flatMap(g=>g.parts)},...act);}
     // the forearm fades out toward the elbow: one group under the hand, through a mask
-    const A=P(h.armAx[0]),B=P(h.armAx[1]),id=(o.id||'hm')+hi,arm=h.arm.flatMap(s=>shape(s,false,4));
+    const A=P(h.armAx[0]),B=P(h.armAx[1]),id=(o.id||'hm')+hi,arm=[];
+    for(let i=0;i+1<h.arm.length;i++){const s=h.arm[i],e=h.arm[i+1],q=[],ql=[];
+      for(const x of [s,e]){const c=P(x.c),rr=x.r*S;for(const p of x.rim){const w=P(p);q.push(w);ql.push([c[0]+(w[0]-c[0])*(1-LK)-rr*LK*0.75,c[1]+(w[1]-c[1])*(1-LK)-rr*LK*0.75]);}}
+      arm.push(part(V.lerp(s.c,e.c,0.5),hullPath(q),false,V.len(V.sub(e.c,s.c))/2+e.R,hullPath(ql)));}
     defs.push(`<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}"><stop offset="0.3" stop-color="#fff"/><stop offset="0.95" stop-color="#000"/></linearGradient>`
       +`<mask id="${id}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#${id}g)"/></mask>`);
     groups.sort((a,b)=>a.z-b.z);
@@ -299,12 +323,15 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
       if(!whole&&g.pid)return `<clipPath id="${n}c"><path d="${ps.map(p=>p.d).join('')}"/></clipPath><g clip-path="url(#${n}c)"><use href="#${g.pid}" class="hfill" fill="${shade(tone)}"/><g clip-path="url(#${g.pid}c)"><use href="#${g.pid}" class="hfill" fill="${tone}" transform="translate(${f1(-KS)},${f1(-KS)})"/></g></g>`;
       return `<clipPath id="${n}c"><path id="${n}" d="${ps.map(p=>p.d).join('')}"/></clipPath><use href="#${n}" class="hfill" fill="${shade(tone)}"/><g clip-path="url(#${n}c)"><use href="#${n}" class="hfill" fill="${tone}" transform="translate(${f1(-KS)},${f1(-KS)})"/></g>`;};
     // the cuff: a band in the fingertips' color round the forearm at the wrist
-    const cuff=d=>{const n=id+'q'+(uid++),c=glTone(GT.tip,base,pz,'tip');const A=P(h.armAx[0]),B=P(h.armAx[1]),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/L,ny=(B[0]-A[0])/L,q=[];
-      for(const s of h.arm)for(const t of [-0.05,0.2]){const c=P(V.lerp(s.a,s.b,t)),r=(s.ra+(s.rb-s.ra)*t)*S;q.push([c[0]+nx*r,c[1]+ny*r],[c[0]-nx*r,c[1]-ny*r]);}
+    const cuff=d=>{const n=id+'q'+(uid++),c=glTone(GT.tip,base,pz,'tip'),q=[];
+      for(const s of h.arm.slice(0,2))for(const p of s.rim)q.push(P(p));
       const bd=hullPath(q);if(!bd)return '';
-      return `<clipPath id="${n}"><path d="${d}"/></clipPath><g clip-path="url(#${n})"><path d="${bd}" fill="${shade(c)}"/><path d="${bd}" fill="${c}" transform="translate(${f1(-KS)},${f1(-KS)})"/></g>`;};
+      // a line along each flat side of the sleeve that looks at the camera: it shows the twist
+      let ln='';if(!ALL)for(const k of [0,1]){const pts=h.arm.slice(1).filter(s=>cam(s.top[k])[2]>cam(s.c)[2]+s.r*0.35).map(s=>P(s.top[k]));
+        if(pts.length>1)ln+=`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${LINE}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.3"/>`;}
+      return `<clipPath id="${n}"><path d="${d}"/></clipPath><g clip-path="url(#${n})"><path d="${bd}" fill="${shade(c)}"/><path d="${bd}" fill="${c}" transform="translate(${f1(-KS)},${f1(-KS)})"/>${ln}</g>`;};
     const layer=(ok,whole,cl)=>{const HL=`class="hl"${cl?` clip-path="url(#${cl})"`:''}`;const sel=g=>g.parts.filter(p=>p.d&&ok(p)),buf=[];
-      {const ps=arm.filter(p=>p.d&&ok(p)),d=ps.map(p=>p.d).join(''),t=toneOf(base,pz);
+      {const ps=arm.filter(p=>p.d&&ok(p)),d=ps.map(p=>p.d).join(''),t=toneOf('hf',pz);
         if(ps.length)buf.push(`<g mask="url(#${id})"><path ${HL} d="${d}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/><path class="hfill" d="${d}" fill="${shade(t)}"/><path class="hfill" d="${ps.map(p=>p.lit).join('')}" fill="${t}"/>${cuff(d)}</g>`);}
       for(const g of groups){const ps=sel(g).filter(p=>!p.soft);if(ps.length)buf.push(`<path ${HL} d="${ps.map(p=>p.d).join('')}" fill="${LINE}" stroke="${LINE}" stroke-width="${f1(2*lw)}"/>`);}
       for(const g of groups){const ps=sel(g);if(!ps.length)continue;const ed=ps.filter(p=>p.edge);
