@@ -100,9 +100,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   // a virtual cube runs no drill
   run('setCubeSrc("screen")');assert.ok($('#ftStart').disabled&&/Virtual cube/.test($('#ftSrcNote').textContent),'a virtual cube: Start is off');run('ftStart()');assert.notStrictEqual($('#ftRun').dataset.state,'countin');
   $('#ftSrcNote [data-ftsrc]').click();assert.strictEqual(run('cubeSrc()'),'mine');assert.ok(!$('#ftStart').disabled);
+  // ---- the gloves' colors in Settings ----
+  const tipIn=()=>/fill="#([0-9a-f]{2})00\1"/.test(pic());assert.ok(!tipIn(),'teal pads at the start');
+  $('#settingsBtn').click();assert.strictEqual($('#setGlove').value,'#7a8094');assert.strictEqual($('#setTip').value,'#40d6ce');for(const el of $$('#setGlove,#setTip,#setGloveReset'))assert.ok(el.title||el.closest('label[title]'),'titled: '+el.id);
+  $('#setTip').value='#ff00ff';$('#setTip').dispatchEvent(new w.Event('input',{bubbles:true}));assert.ok(tipIn(),'the hands show the pick at once');
+  $('#setCancel').click();assert.ok(!tipIn(),'Cancel puts the color back');assert.strictEqual(JSON.parse(w.localStorage.getItem('cw:ftGlove')).tip,'#40d6ce');
+  $('#settingsBtn').click();$('#setTip').value='#ff00ff';$('#setGlove').value='#404040';$('#setTip').dispatchEvent(new w.Event('input',{bubbles:true}));$('#setSave').click();
+  assert.deepStrictEqual(JSON.parse(w.localStorage.getItem('cw:ftGlove')),{glove:'#404040',tip:'#ff00ff'},'Save keeps the two colors');assert.ok(tipIn());
+  $('#settingsBtn').click();$('#setGloveReset').click();assert.strictEqual($('#setTip').value,'#40d6ce','Reset colors');$('#setSave').click();assert.ok(!tipIn(),'the colors of the start again');
   // every control titled
   for(const el of $$('#tab-fingers button,#tab-fingers select,#tab-fingers input,#ftTrainer button,#ftHandsBtn'))assert.ok(el.title||el.closest('label[title]'),'titled: '+(el.id||el.textContent));
   assert.deepStrictEqual(errs,[],'no script errors at the end');
-  console.log('fingers: the rail, the hands on the cube, the views, See-through, the tricks and their fingering, the steps, the status, the scramble kept, Check any algorithm, the drills, a virtual cube, the keys ok');
+  console.log('fingers: the rail, the hands on the cube, the views, See-through, the tricks and their fingering, the steps, the status, the scramble kept, Check any algorithm, the drills, a virtual cube, the colors of the gloves, the keys ok');
   w.close();process.exit(0);
 }catch(e){console.error('fingers: FAIL',e.message,'\n',e.stack.split('\n').slice(1,4).join('\n'));process.exit(1);}})();

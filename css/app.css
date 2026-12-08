@@ -1179,7 +1179,6 @@ body:not(.sv) .cubebox #ftClearGrp{left:auto;right:8px}
 body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint{left:50%;bottom:12px;transform:translateX(-50%)}
 body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint span{display:none}
 #cube .hl{stroke-linejoin:round}
-#cube .hnail{fill:#eceef3;stroke:#22232a;stroke-width:.8;stroke-opacity:.55}
 #cube.ftclear .hfront{opacity:.45}
 #cube .harr line{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
 #cube .harr polygon{fill:var(--accent);stroke:var(--bg);stroke-width:1;stroke-linejoin:round}
@@ -1226,6 +1225,9 @@ button.ft-tile{cursor:pointer}button.ft-tile:hover{border-color:var(--accent)}
 }
 body.fthands :is(#viewBtn,#tiltBtn){display:none!important}
 .hmir{fill:var(--bg,#111);stroke:var(--line,#444);stroke-width:1}
-.hmirh{opacity:.9}
+/* Settings > Fingers: the gloves' two colors */
+.modal.settings .setcolors{gap:16px;flex-wrap:wrap;cursor:default}.modal.settings .setcolors label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.modal.settings .setcolors input[type=color]{width:40px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.modal.settings .setcolors+p{margin-left:0}
 #tab-fingers [hidden]{display:none!important}
 .ft-src{display:block}.ft-src button{margin-left:6px}

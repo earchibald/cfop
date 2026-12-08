@@ -980,6 +980,9 @@ function openSettings(open){if($('#setBg'))return;
     ${typeof crossDimPct==='function'?`<h3>Trainers</h3>
     <label class="setrow setrange" title="How bright the other pieces show while a trainer is on: Cross, F2L or OLL · PLL. 0% is black"><span>Other pieces</span><input type="range" id="setCrossDim" min="0" max="${CROSS_DIM_MAX}" step="1" value="${crossDimPct()}"><output id="setCrossDimOut">${crossDimPct()}%</output></label>
     <p class="muted">The cube shows the change as you move the slider. Make it lower to see only the cross edges and the centers. At 0% the other pieces are black.</p>`:''}
+    ${typeof ftGlove==='function'?`<h3>Fingers</h3>
+    <div class="setrow setcolors"><label title="The color of the gloves on the Fingers tab. The back of the hand has this color, and the palm a lighter one"><span>Gloves</span><input type="color" id="setGlove" value="${ftGlove().glove}"></label><label title="The color of the pad on each fingertip, and of the cuff"><span>Fingertips</span><input type="color" id="setTip" value="${ftGlove().tip}"></label><button type="button" class="small ghost" id="setGloveReset" title="Put the two colors back as they were at the start">Reset colors</button></div>
+    <p class="muted">The hands on the Fingers tab show the change as you pick. The finger that makes a move stays amber.</p>`:''}
     <h3>Color Blind Assist</h3>
     <label class="setrow" title="Put the letter of its color on each sticker: W white, Y yellow, R red, O orange, G green, B blue"><input type="checkbox" id="setCba"${store.get('cba',false)?' checked':''}> Show a letter on each sticker</label>
     <p class="muted">W white, Y yellow, R red, O orange, G green, B blue. A gray sticker has no letter.</p>
@@ -997,10 +1000,10 @@ function openSettings(open){if($('#setBg'))return;
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="setCancel" title="Close and keep the settings as they were">Cancel<span class="hk">Esc</span></button><button class="primary" id="setSave" title="Keep these settings and close">Save<span class="hk">Enter</span></button></div>
    <div class="appver" id="appVer">Twistwright ${esc(APP_VERSION)}</div>
   </div>`;
-  const dim0=typeof crossDimPct==='function'?crossDimPct():null;
-  const close=()=>{if(dim0!=null&&crossDimPct()!==dim0){store.set('crossDim',dim0);drawMain();}document.removeEventListener('keydown',keys,true);document.removeEventListener('keyup',keys,true);bg.remove();$('#settingsBtn').focus();};
-  const save=()=>{setAnim($('#setAnim').checked);if($('#setHidden').checked!==hiddenOn())setHidden($('#setHidden').checked);store.set('insp',$('#setInsp').checked);$('#inspChk').checked=$('#setInsp').checked;store.set('refNext',$('#setRefNext').checked);store.set('playPics',$('#setPlayPics').checked);setCba($('#setCba').checked);
-    store.set('trailDir',$('#setTrailRtl').checked?'rtl':'ltr');if(typeof cubeTabMovesDraw==='function')cubeTabMovesDraw();if(dim0!=null&&$('#setCrossDim')){const d=+$('#setCrossDim').value;close();store.set('crossDim',d);drawMain();return;}close();};
+  const dim0=typeof crossDimPct==='function'?crossDimPct():null,gl0=typeof ftGlove==='function'?ftGlove():null;
+  const close=()=>{if(dim0!=null&&crossDimPct()!==dim0){store.set('crossDim',dim0);drawMain();}if(gl0){const g=ftGlove();if(g.glove!==gl0.glove||g.tip!==gl0.tip)ftGloveSet(gl0);}document.removeEventListener('keydown',keys,true);document.removeEventListener('keyup',keys,true);bg.remove();$('#settingsBtn').focus();};
+  const save=()=>{const gNew=gl0&&$('#setGlove')?{glove:$('#setGlove').value,tip:$('#setTip').value}:null;setAnim($('#setAnim').checked);if($('#setHidden').checked!==hiddenOn())setHidden($('#setHidden').checked);store.set('insp',$('#setInsp').checked);$('#inspChk').checked=$('#setInsp').checked;store.set('refNext',$('#setRefNext').checked);store.set('playPics',$('#setPlayPics').checked);setCba($('#setCba').checked);
+    store.set('trailDir',$('#setTrailRtl').checked?'rtl':'ltr');if(typeof cubeTabMovesDraw==='function')cubeTabMovesDraw();const d=dim0!=null&&$('#setCrossDim')?+$('#setCrossDim').value:null;close();if(d!=null){store.set('crossDim',d);drawMain();}if(gNew)ftGloveSet(gNew);};
   const keys=e=>{if(e.key==='Tab')return;e.stopPropagation();if(e.type!=='keydown')return;
     // Enter in Your data belongs to its box and its buttons.
     if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('#setData'))){e.preventDefault();save();}};
@@ -1008,6 +1011,9 @@ function openSettings(open){if($('#setBg'))return;
   bg.addEventListener('click',e=>{if(e.target===bg)close();});
   $('#setCancel').onclick=close;$('#setSave').onclick=save;
   // Cross Trainer's level: the cube shows each move of the slider; Cancel puts it back.
+  // The gloves' colors: the hands show each pick; Cancel puts them back.
+  if(gl0&&$('#setGlove')){const pick=()=>ftGloveSet({glove:$('#setGlove').value,tip:$('#setTip').value});$('#setGlove').oninput=pick;$('#setTip').oninput=pick;
+    $('#setGloveReset').onclick=()=>{ftGloveSet(null);const g=ftGlove();$('#setGlove').value=g.glove;$('#setTip').value=g.tip;};}
   const cd=$('#setCrossDim');if(cd)cd.oninput=()=>{$('#setCrossDimOut').textContent=cd.value+'%';store.set('crossDim',+cd.value);drawMain();};
   // The Listen log: to the clipboard, or shown in the window where the clipboard is not allowed.
   const lb=$('#setListenLog');if(lb)lb.onclick=()=>{const t=listenLogText();const show=()=>{let ta=$('#setListenText');if(!ta){ta=document.createElement('textarea');ta.id='setListenText';ta.readOnly=true;ta.rows=6;ta.style.width='100%';lb.parentNode.after(ta);}ta.value=t;ta.select();};

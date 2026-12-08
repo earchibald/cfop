@@ -55,6 +55,10 @@ const FT_DRILLS=[
 function ftEl(tag,attrs,...kids){const x=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{}))if(v!==false&&v!=null)x.setAttribute(k,v===true?'':v);for(const k of kids)if(k!=null)x.append(k);return x;}
 // Markup this page made itself (a status button, a move with its prime), as nodes.
 function ftFrag(html){return document.createRange().createContextualFragment(html);}
+// The gloves' two colors (Settings > Fingers, cw:ftGlove): the glove, and the pad of each fingertip. A
+// color that is no #rrggbb is the default. ftGloveSet draws the hands again.
+function ftGlove(){return {...HANDS.gloveSet(store.get('ftGlove',null))};}
+function ftGloveSet(o){store.set('ftGlove',{...HANDS.gloveSet(o)});drawMain();}
 function ftSave(){store.set('ftHands',{hands:FT.hands,clear:FT.clear,view:FT.view,speed:FT.speed,sound:FT.sound,bpm:FT.bpm});}
 function ftOnTab(){return curTab==='fingers'&&method==='cfop';}
 
@@ -87,7 +91,7 @@ function ftAnimMs(){FT.dir=0;FT.step=-1;FT.ms=0;if(!ftWanted())return 0;const pr
 // (in the back layer, over the hands behind it), and over its stickers the fingers on that face, as a
 // mirror shows them: the parts within `near` of the face, their height cut to `flat`, inside the plate.
 // No mirror on the left or the right: an arm goes through it.
-const FT_MIR={dist:4.3,frame:0.7,flat:0.45,near:0.85,min:0.5};
+const FT_MIR={dist:4.3,frame:0.7,flat:0.45,near:0.85,min:0.5,strip:0.04}; // strip: how far the stickers of a turning layer come off a plate (the cube's own mirrors: 0.35), so none hangs between the cube and the plate
 function ftMirrors(cam){const out=[];if(!hiddenOn())return out;const D=1.5+FT_MIR.dist,H=1.5+FT_MIR.frame,V=HANDS.V;
   for(let i=1;i<3;i++)for(const s of [1,-1]){const m=[0,0,0];m[i]=s;const q=cam(m);if(q[2]>-0.02||Math.hypot(q[0],q[1])<FT_MIR.min)continue;
     const r=[0,0,0],d=[0,0,0];r[(i+1)%3]=1;d[(i+2)%3]=1;const c=V.mul(m,D);
@@ -100,7 +104,7 @@ function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!pro
   const fr=FINGERING.frameAt(prog,time),cam=p=>rot3(p,v.yaw,v.pitch),cx=200,cy=185;
   if(moving){const f=fr.step.kind==='move'&&fr.step.index===FT.step&&fr.turn&&fr.turn.mi.rad?fr.turn.rad/fr.turn.mi.rad:0;t=FT.dir>0?f:1-f;}
   const mirs=ftMirrors(cam),f1=n=>n.toFixed(1),P=p=>{const q=cam(p);return [cx+q[0]*v.scale,cy-q[1]*v.scale];};
-  if(mirs.length){v.hidden=true;v.hiddenDist=FT_MIR.dist;v.hiddenMin=FT_MIR.min;v.hiddenAx=[1,2];}
+  if(mirs.length){v.hidden=true;v.hiddenDist=FT_MIR.dist;v.hiddenMin=FT_MIR.min;v.hiddenAx=[1,2];v.hiddenFlat=FT_MIR.strip;}
   const hs=HANDS.handsSVG(fr.hands,{cam,scale:v.scale,cx,cy,turn:fr.turn,lw:1.3,id:'fth',boxes:mirs.map(m=>m.box)});
   let arrows='',plates='',mid='',defs=hs.defs;
   if(mirs.length){const V=HANDS.V,k=FT_MIR.flat,pl=h=>h.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
@@ -118,7 +122,7 @@ function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!pro
   return {box:FT_BOX,defs,back:hs.back+plates,mid,front:hs.front+arrows,t};}
 function ftSay(text){FT.say=text;const el=$('#ftSay');if(el&&el.textContent!==text)el.textContent=text;}
 function ftHandsDraw(){const b=$('#ftHandsBtn'),g=$('#ftView'),c=$('#ftClearBtn'),box=$('#ftTrainer'),svg=$('#cube');if(!b)return;
-  b.setAttribute('aria-pressed',String(FT.hands));b.title=FT.hands?'Show two gray hands on the cube. Press to hide them':'Show two gray hands on the cube';
+  b.setAttribute('aria-pressed',String(FT.hands));b.title=FT.hands?'Show two gloved hands on the cube. Press to hide them':'Show two gloved hands on the cube';
   box.hidden=!FT.hands;for(const x of g.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.view===FT.view));
   c.setAttribute('aria-pressed',String(FT.clear));c.title=FT.clear?'The hands are see-through. Press to make them solid again (T)':'Show the cube through the hands in front of it (T)';
   svg.classList.toggle('ftclear',FT.clear&&ftOnTab());document.body.classList.toggle('fthands',FT.hands&&ftOnTab());} // body.fthands: the hands' own views stand in for the View and Tilt chips; Hidden faces stays, for the mirrors
@@ -290,7 +294,7 @@ function ftSpace(){if(!ftOnTab())return false;const s=FT.run.state;if(s==='runni
 function ftEnter(){view.yaw=FT_VIEWS[FT.view].yaw;view.pitch=FT_VIEWS[FT.view].pitch;ftHandsDraw();ftListDraw();ftDrillDraw();ftShow(store.get('ftTrick','home'),false);ftTagsFill();drawMain();}
 function ftLeave(){document.body.classList.remove('fthands');ftPlay(false);ftCancel();if(seqState.drill&&seqState.drill===FT.drillName)showScr();viewHome();$('#cube').classList.remove('ftclear');drawMain();}
 (()=>{if(!$('#ftTricks'))return;
-  const o=store.get('ftHands',{})||{};FT.hands=o.hands!==false;FT.clear=!!o.clear;FT.view=FT_VIEWS[o.view]?o.view:'front';FT.speed=[0.5,1,2].includes(o.speed)?o.speed:1;FT.sound=o.sound!==false;FT.bpm=o.bpm>=40&&o.bpm<=240?o.bpm:60;
+  ftGlove();const o=store.get('ftHands',{})||{};FT.hands=o.hands!==false;FT.clear=!!o.clear;FT.view=FT_VIEWS[o.view]?o.view:'front';FT.speed=[0.5,1,2].includes(o.speed)?o.speed:1;FT.sound=o.sound!==false;FT.bpm=o.bpm>=40&&o.bpm<=240?o.bpm:60;
   const sd=store.get('ftDrill',null);if(Array.isArray(sd)&&FT_DRILLS.some(d=>d.id===sd[0])){FT.drill=sd[0];FT.variant=+sd[1]||0;}
   $('#ftSpeed').value=String(FT.speed);
   $('#ftHandsBtn').onclick=()=>ftSetHands(!FT.hands);$('#ftClearBtn').onclick=()=>ftSetClear(!FT.clear);

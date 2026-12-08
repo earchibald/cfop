@@ -43,4 +43,13 @@ const svg=j(`(function(){var p=FINGERING.plan("R U R' U'"),fr=FINGERING.frameAt(
   return HANDS.handsSVG(fr.hands,{cam:cam,scale:50,cx:200,cy:185,turn:fr.turn,lw:1.3,id:'t'});})()`);
 assert.ok(/class="hand handR"/.test(svg.back+svg.front)&&/class="hand handL"/.test(svg.back+svg.front),'both hands drawn');
 assert.ok(svg.back.length>200&&svg.front.length>200,'a part behind the cube and a part in front');assert.ok(!/NaN|undefined/.test(svg.defs+svg.back+svg.front),'no bad numbers');
-console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture ok');
+// ---- the gloves ----
+assert.ok(!/hnail/.test(svg.back+svg.front),'no nails');
+const gl=j(`(function(){var d={...HANDS.GLOVE},bad={...HANDS.gloveSet({glove:'red',tip:7})},set={...HANDS.gloveSet({glove:'#808080',tip:'#FF00FF'})};
+  var p=FINGERING.plan("R U R' U'"),fr=FINGERING.frameAt(p,0),cam=function(q){return [q[0],q[1]*0.9-q[2]*-0.44,q[1]*-0.44+q[2]*0.9];};
+  var s=HANDS.handsSVG(fr.hands,{cam:cam,scale:50,cx:200,cy:185,turn:fr.turn,id:'g'});HANDS.gloveSet(null);return {d:d,bad:bad,set:set,pic:s.back+s.front,back:{...HANDS.GLOVE}};})()`);
+assert.deepStrictEqual(gl.d,{glove:'#7a8094',tip:'#40d6ce'},'the gloves\' two colors at the start');assert.deepStrictEqual(gl.bad,gl.d,'a color that is no #rrggbb is the default');
+assert.deepStrictEqual(gl.set,{glove:'#808080',tip:'#ff00ff'},'two colors set');assert.deepStrictEqual(gl.back,gl.d,'and put back');
+assert.ok(/fill="#([0-9a-f]{2})00\1"/.test(gl.pic),'the fingertips\' pads in their color');assert.ok(/fill="#([0-9a-f]{2})\1\1"/.test(gl.pic),'the glove in its color');
+assert.ok(!/<path[^>]*fill="#[0-9a-f]{6}"[^>]*opacity/.test(gl.pic),'no see-through fill on a hand');
+console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture, the gloves ok');
