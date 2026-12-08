@@ -123,10 +123,10 @@ function drawMain(){
   const fw=view.mode!=='net'&&typeof ftWanted==='function'&&ftWanted(); // the hands of the Fingers tab (js/fingers.js): the picture stays square to the hold
   const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=!fw&&typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
   const hs=fw?ftScene(v):null,box=hs?hs.box:'0 0 400 360',wrap=s=>hs?`<defs>${hs.defs}</defs><g class="hback">${hs.back}</g>${s}${hs.mid||''}<g class="hfront">${hs.front}</g>`:s;
-  const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=typeof crossFindCls==='function'?crossFindCls():null;
+  const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=(hs&&hs.cls)||(typeof crossFindCls==='function'?crossFindCls():null);
   const fd=(g,base=fadeSet)=>{const t=ct(g);return t?{fade:t,dim:crossTrainDim()}:{fade:base};};
   if(view.mode==='net'){svg.setAttribute('viewBox','0 0 400 300');const g=H?applyAlg(displayedCube,H.moves).toFacelets():f;svg.innerHTML=renderNet(g,fd(g,H?null:fadeSet));}
-  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox',box);const g=anim.from.toFacelets();svg.innerHTML=wrap(renderCube3D(g,{...v,...fd(g),move:anim.move,t:hs&&hs.t!=null?hs.t:Math.max(anim.t,0.01)}));}
+  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox',box);const g=anim.from.toFacelets();svg.innerHTML=wrap(renderCube3D(g,{...v,...fd(g),move:anim.move,t:hs&&hs.t!=null?hs.t:Math.max(anim.t,0.01),cls:hs?hs.cls:null}));}
   else{svg.setAttribute('viewBox',box);svg.innerHTML=wrap(renderCube3D(f,{...v,...fd(f),lift:mainLift,cls}));}
   drawDragHint();
 }

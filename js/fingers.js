@@ -58,7 +58,7 @@ function ftFrag(html){return document.createRange().createContextualFragment(htm
 // The gloves' two colors (Settings > Fingers, cw:ftGlove): the glove, and the pad of each fingertip. A
 // color that is no #rrggbb is the default. ftGloveSet draws the hands again.
 function ftGlove(){return {...HANDS.gloveSet(store.get('ftGlove',null))};}
-function ftGloveSet(o){store.set('ftGlove',{...HANDS.gloveSet(o)});drawMain();}
+function ftGloveSet(o){store.set('ftGlove',{...HANDS.gloveSet(o)});const c=$('#cube');if(c)c.style.setProperty('--ft-tip',HANDS.GLOVE.tip);drawMain();}
 function ftSave(){store.set('ftHands',{hands:FT.hands,clear:FT.clear,view:FT.view,speed:FT.speed,sound:FT.sound,bpm:FT.bpm});}
 function ftOnTab(){return curTab==='fingers'&&method==='cfop';}
 
@@ -97,6 +97,23 @@ function ftMirrors(cam){const out=[];if(!hiddenOn())return out;const D=1.5+FT_MI
     const r=[0,0,0],d=[0,0,0];r[(i+1)%3]=1;d[(i+2)%3]=1;const c=V.mul(m,D);
     out.push({m,D,box:{c,ax:[r,d,m],h:[H,H,0.02]},pts:[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>V.add(c,V.add(V.mul(r,a*H),V.mul(d,b*H))))});}
   return out;}
+// The stickers the fingertips touch (1.92): a Map from a sticker's index to 'ftt' (a finger holds it) or 'ftd' (the
+// finger that drives pushes it). A fingertip touches when it is within FT_TOUCH of a face (a cubie is 1 wide), so one lifted
+// clear of a turning layer touches none. In a part turn (mv, t: the picture's move and how far) a fingertip on the turning
+// layer is turned back with it, as the picture's stickers are numbered where they started.
+const FT_TOUCH=0.14;
+function ftTouch(fr,mv,t){const g=mv&&t?moveGeom(mv,3):null,out=new Map(),dot=(u,w)=>u[0]*w[0]+u[1]*w[1]+u[2]*w[2];
+  const cell=(q,r)=>{let a=0;for(let i=1;i<3;i++)if(Math.abs(q[i])>Math.abs(q[a]))a=i;
+    if(Math.abs(q[a])-1.5>r+FT_TOUCH)return null;for(let i=0;i<3;i++)if(i!==a&&Math.abs(q[i])>1.5+r*0.5)return null;
+    const c=q.map((x,i)=>i===a?Math.sign(x):Math.max(-1,Math.min(1,Math.round(x)))),f=FACE_GEOM.findIndex(G=>G.n[a]===c[a]),G=FACE_GEOM[f];
+    return {idx:9*f+3*(dot(c,G.d)+1)+dot(c,G.r)+1,c};};
+  const turns=c=>{if(!g)return false;const k=Math.round(dot(c,g.n.map(Math.abs))+1);return g.depths.includes(g.n[0]+g.n[1]+g.n[2]>0?2-k:k);};
+  for(const h of fr.hands){const act=String(h.active||'').split(',');
+    for(const n of HANDS.FINGERS){const d=h.digits[n],p=d.pts[3],r=d.r[3];let hit=null;
+      if(g){const x=cell(rotAxis(p,g.n,-g.deg*t),r);if(x&&turns(x.c))hit=x;}
+      if(!hit){const x=cell(p,r);if(x&&!turns(x.c))hit=x;}
+      if(hit){const k=act.includes(n)?'ftd':'ftt';if(k==='ftd'||!out.has(hit.idx))out.set(hit.idx,k);}}}
+  return out;}
 function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!prog)return null;
   const moving=anim.move&&anim.t<1&&FT.dir&&FT.step>=0;let time,t=null;
   if(moving){const x=Math.acos(1-2*Math.min(1,Math.max(0,anim.t)))/Math.PI;time=FINGERING.timeOf(prog,FT.step,FT.dir>0?x:1-x);}
@@ -119,13 +136,14 @@ function ftScene(v){delete v.hidden;v.scale=FT_SCALE;const prog=ftProg();if(!pro
   for(const a of fr.arrows){const A=P(a.p),B=P(HANDS.V.add(a.p,HANDS.V.mul(a.dir,0.95))),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
     arrows+=`<g class="harr"><line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0]-ux*6)}" y2="${f1(B[1]-uy*6)}"/><polygon points="${f1(B[0])},${f1(B[1])} ${f1(B[0]-ux*11-uy*6)},${f1(B[1]-uy*11+ux*6)} ${f1(B[0]-ux*11+uy*6)},${f1(B[1]-uy*11-ux*6)}"/></g>`;}
   if(moving&&fr.say&&fr.say!==FT.say)ftSay(fr.say);
-  return {box:FT_BOX,defs,back:hs.back+plates,mid,front:hs.front+arrows,t};}
+  const touch=ftTouch(fr,moving?anim.move:null,t);
+  return {box:FT_BOX,defs,back:hs.back+plates,mid,front:hs.front+arrows,t,cls:touch.size?i=>touch.get(i):null};}
 function ftSay(text){FT.say=text;const el=$('#ftSay');if(el&&el.textContent!==text)el.textContent=text;}
 function ftHandsDraw(){const b=$('#ftHandsBtn'),g=$('#ftView'),c=$('#ftClearBtn'),box=$('#ftTrainer'),svg=$('#cube');if(!b)return;
-  b.setAttribute('aria-pressed',String(FT.hands));b.title=FT.hands?'Show two gloved hands on the cube. Press to hide them':'Show two gloved hands on the cube';
+  b.setAttribute('aria-pressed',String(FT.hands));b.title=FT.hands?'Show two gloved hands on the cube, and the stickers they touch. Press to hide them':'Show two gloved hands on the cube';
   box.hidden=!FT.hands;for(const x of g.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.view===FT.view));
   c.setAttribute('aria-pressed',String(FT.clear));c.title=FT.clear?'The hands are see-through. Press to make them solid again (T)':'Show the cube through the hands in front of it (T)';
-  svg.classList.toggle('ftclear',FT.clear&&ftOnTab());document.body.classList.toggle('fthands',FT.hands&&ftOnTab());} // body.fthands: the hands' own views stand in for the View and Tilt chips; Hidden faces stays, for the mirrors
+  svg.classList.toggle('ftclear',FT.clear&&ftOnTab());svg.style.setProperty('--ft-tip',HANDS.GLOVE.tip);document.body.classList.toggle('fthands',FT.hands&&ftOnTab());} // body.fthands: the hands' own views stand in for the View and Tilt chips; Hidden faces stays, for the mirrors
 function ftSetView(id){if(!FT_VIEWS[id])return;FT.view=id;ftSave();if(ftOnTab()){view.yaw=FT_VIEWS[id].yaw;view.pitch=FT_VIEWS[id].pitch;}ftHandsDraw();drawMain();}
 function ftNextView(){const ks=Object.keys(FT_VIEWS);ftSetView(ks[(ks.indexOf(FT.view)+1)%ks.length]);}
 function ftSetHands(on){FT.hands=!!on;ftSave();ftHandsDraw();drawMain();}

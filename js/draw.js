@@ -86,7 +86,7 @@ function cubePolys(facelets,opts={}){
   const lift=opts.lift&&opts.lift.t>0&&n===3&&!(opts.move&&opts.t)?opts.lift:null;
   const cubieOf=idx=>{const g=FACE_GEOM[Math.floor(idx/9)],p=idx%9;return [0,1,2].map(t=>g.n[t]+g.r[t]*(p%3-1)+g.d[t]*(Math.floor(p/3)-1));};
   const lifted=new Map();if(lift)for(const i of lift.set)lifted.set(cubieOf(i).join(),[]);
-  if(opts.hidden)polys.push(...hiddenFacePolys(facelets,{n,cam,proj,color,body,fade:opts.fade,to54,dist:opts.hiddenDist,flat:opts.hiddenFlat,min:opts.hiddenMin,axes:opts.hiddenAx,rot:M,labels:!opts.color||opts.labels,move:opts.move,t:opts.t,lift,lifted}));
+  if(opts.hidden)polys.push(...hiddenFacePolys(facelets,{n,cam,proj,color,body,fade:opts.fade,to54,dist:opts.hiddenDist,flat:opts.hiddenFlat,min:opts.hiddenMin,axes:opts.hiddenAx,rot:M,labels:!opts.color||opts.labels,move:opts.move,t:opts.t,lift,lifted,cls:opts.cls}));
   for(const sl of slabs){
     // the slab's box, and the turn it has made
     const lo=[-1.5,-1.5,-1.5],hi=[1.5,1.5,1.5];lo[k]=layerAt(sl.lo)-hs;hi[k]=layerAt(sl.hi)+hs; // layers are counted along the axis, so the sign of nv does not matter here
@@ -172,7 +172,7 @@ function clipConvex(poly,hull){let out=poly;
 // With a lift (cubePolys passes `lifted`, its pieces by place), a lifted piece's stickers on a mirror
 // move as the piece does, the height cut to `flat` as above, with the same glow behind them; the
 // other stickers dim as on the cube. So a piece that the cube hides still lights in its mirror.
-function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,min,axes,rot,labels,move,t,lift,lifted}){
+function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,min,axes,rot,labels,move,t,lift,lifted,cls}){
   const hs=1.5/n,D=1.5+(dist??2.4),k=flat??0.35,h=0.88*hs,out=[];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   // the turn: the axis, the angle, and whether a cubie at c (counted from the negative end) moves
@@ -183,7 +183,7 @@ function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,min
     return {g,cubie:[0,1,2].map(q=>g.n[q]*(1.5-hs)+g.r[q]*cu+g.d[q]*cv),
       corners:[[cu-h,cv-h],[cu+h,cv-h],[cu+h,cv+h],[cu-h,cv+h]].map(([u,v])=>[0,1,2].map(q=>g.n[q]*1.5+g.r[q]*u+g.d[q]*v))};};
   const poly=(pts,idx,op)=>{const i54=to54(idx),p={pts:pts.map(proj),fill:color(facelets[idx],i54),stroke:body,faded:!!(fade&&!fade.has(i54)),op,idx:i54,hint:true};
-    if(labels)p.ci=facelets[idx];return p;};
+    if(labels)p.ci=facelets[idx];if(cls){const k=cls(i54);if(k)p.cls=k;}return p;};
   // a point on or near the cube to its place on the mirror of face m: out by D, its height above the face cut to k
   const onMirror=(p,m)=>{const w=dot(p,m);return [0,1,2].map(q=>p[q]+m[q]*(D-w+k*(w-1.5)));};
   // axes: only the faces that look along these axes of the picture (0 left and right, 1 up and down, 2 front and back), whatever the hold

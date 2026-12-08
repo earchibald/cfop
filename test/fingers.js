@@ -34,8 +34,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const pic=()=>$('#cube').innerHTML;
   assert.ok(/<g class="hback">/.test(pic())&&/<g class="hfront">/.test(pic()),'the hands under and over the cube');
   assert.ok(/class="hand handR"/.test(pic())&&/class="hand handL"/.test(pic()),'two hands');
+  // the stickers the fingertips touch: in the home grip most fingers hold one, none pushes; the picture marks them; half way through a flick one is pushed
+  {const home=JSON.parse(run("JSON.stringify([...ftTouch(FINGERING.frameAt(ftProg(),0),null,null).values()])"));
+    assert.ok(home.length>=6,'the home grip touches stickers: '+home.length);assert.ok(home.every(k=>k==='ftt'),'held, none pushed');
+    assert.ok(/class="ftt"/.test(pic()),'the picture marks a sticker a finger holds');assert.ok(!/class="ftd"/.test(pic()),'and none as pushed');
+    const flick=JSON.parse(run("(function(){var p=FINGERING.plan('U'),best=[];for(var u=0.3;u<0.8;u+=0.05){var fr=FINGERING.frameAt(p,FINGERING.timeOf(p,0,u)),t=fr.turn&&fr.turn.mi.rad?fr.turn.rad/fr.turn.mi.rad:0,m=ftTouch(fr,'U',t);for(var e of m)if(e[1]==='ftd')best.push(e[0]);}return JSON.stringify(best);})()"));
+    assert.ok(flick.length>0,'the finger that drives U pushes a sticker');assert.ok(flick.every(i=>{const f=Math.floor(i/9),p=i%9;return f===0||(f!==3&&p<3);}),'a sticker of the top layer, numbered where it started: '+flick);}
   {const b=pic().slice(pic().indexOf('</defs>'));assert.ok(b.indexOf('hback')<b.indexOf('<polygon')&&b.lastIndexOf('hfront')>b.indexOf('<polygon'),'the cube between them');}
-  assert.ok(!/class="hmir"/.test(pic()),'no mirrors with Hidden faces off');run("ftSetView('iso')");run('setHidden(true)');assert.ok(/class="hmir"/.test(pic())&&/class="hmirh"/.test(pic()),'Hidden faces: the mirrors on plates, the fingers in them');run('setHidden(false)');run("ftSetView('front')");
+  assert.ok(!/class="hmir"/.test(pic()),'no mirrors with Hidden faces off');run("ftSetView('iso')");run('setHidden(true)');assert.ok(/class="hmir"/.test(pic())&&/class="hmirh"/.test(pic()),'Hidden faces: the mirrors on plates, the fingers in them');
+  {const n0=(pic().match(/class="ftt"/g)||[]).length;run('setHidden(false)');const n1=(pic().match(/class="ftt"/g)||[]).length;run('setHidden(true)');assert.ok(n0>n1,'the mirrors mark the stickers held on the hidden faces: '+n0+' and '+n1);}run('setHidden(false)');run("ftSetView('front')");
   assert.notStrictEqual($('#cube').getAttribute('viewBox'),'0 0 400 360','a wider box for the hands');
   assert.strictEqual($('#ftView button[aria-pressed="true"]').dataset.view,'front','the Front view');assert.strictEqual(run('view.yaw'),-12);
   $('#ftView [data-view="back"]').click();assert.strictEqual(run('view.yaw'),-150,'Back turns the camera');assert.strictEqual(JSON.parse(w.localStorage.getItem('cw:ftHands')).view,'back','kept');
@@ -111,6 +118,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   // every control titled
   for(const el of $$('#tab-fingers button,#tab-fingers select,#tab-fingers input,#ftTrainer button,#ftHandsBtn'))assert.ok(el.title||el.closest('label[title]'),'titled: '+(el.id||el.textContent));
   assert.deepStrictEqual(errs,[],'no script errors at the end');
-  console.log('fingers: the rail, the hands on the cube, the views, See-through, the tricks and their fingering, the steps, the status, the scramble kept, Check any algorithm, the drills, a virtual cube, the colors of the gloves, the keys ok');
+  console.log('fingers: the rail, the hands on the cube, the stickers they touch, the views, See-through, the tricks and their fingering, the steps, the status, the scramble kept, Check any algorithm, the drills, a virtual cube, the colors of the gloves, the keys ok');
   w.close();process.exit(0);
 }catch(e){console.error('fingers: FAIL',e.message,'\n',e.stack.split('\n').slice(1,4).join('\n'));process.exit(1);}})();

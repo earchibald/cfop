@@ -1180,6 +1180,9 @@ body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint{left:50
 body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint span{display:none}
 #cube .hl{stroke-linejoin:round}
 #cube.ftclear .hfront{opacity:.45}
+/* the stickers the fingertips touch: a soft ring in the fingertips' color; the one the driving finger pushes, in the accent */
+#cube .ftt{stroke:var(--ft-tip,#40d6ce);stroke-width:2.4;stroke-opacity:.8;filter:brightness(1.07)}
+#cube .ftd{stroke:var(--accent);stroke-width:2.8;stroke-opacity:.95;filter:brightness(1.1)}
 #cube .harr line{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
 #cube .harr polygon{fill:var(--accent);stroke:var(--bg);stroke-width:1;stroke-linejoin:round}
 .ft-now{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rb);background:var(--panel2);display:flex;flex-direction:column;gap:6px}

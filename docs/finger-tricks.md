@@ -230,6 +230,8 @@ Not built:
 - Calibration from footage, the hand-size slider, left-handed mirroring.
 - The look of the hands is better than the prototype's, but the thumb's angle to the cube still needs work by eye.
 
+- The stickers under the fingertips (1.92): a soft ring in the fingertips' color on each sticker a finger holds, and in the accent color on the one the driving finger pushes, on the cube and in the mirrors (`ftTouch`).
+
 ### Clean joins: the plan (steps 1 to 3 built in 1.91)
 
 The hands are still rough in three places: at the joints, where a digit meets the palm, and in the forearm during a wrist turn. The camera has no perspective, so a ball is a circle and a cone is its two tangent lines: the pieces are exact, and the roughness is in how they are put together. Measured on R U R' U': in a 90° wrist turn the wrist moves 113 mm while the elbow point stays, so the hand bends up to 121° off the forearm, and only 27° of the turn is roll of the forearm.
