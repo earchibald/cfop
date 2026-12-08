@@ -230,7 +230,7 @@ Not built:
 - Calibration from footage, the hand-size slider, left-handed mirroring.
 - The look of the hands is better than the prototype's, but the thumb's angle to the cube still needs work by eye.
 
-- The stickers under the fingertips (1.92): a soft ring in the fingertips' color on each sticker a finger holds, and in the accent color on the one the driving finger pushes, on the cube and in the mirrors (`ftTouch`).
+- The stickers under the fingertips (1.92): a soft ring in the fingertips' color on each sticker a finger holds, and in the accent color on the one the driving finger pushes, on the cube and in the mirrors (`ftTouch`). 1.92.1: a wash of the same color over the whole sticker too; and a part of a hand near a layer part way through its turn stays over the cube where that layer does not cover it (`isFront` in `handsSVG`: before, the thumb on the front lost its end for a few frames of R2).
 
 ### Clean joins: the plan (steps 1 to 3 built in 1.91)
 

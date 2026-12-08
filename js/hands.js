@@ -249,10 +249,14 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
     return lo.slice(0,-1).concat(up.slice(0,-1));});
   // how far a screen point is outside one outline (negative: inside it), and outside every outline of the cube
   const outH=(h,q)=>{let m=-1e9;const sg=H_SIGN(h);for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ey=b[1]-a[1],l=Math.hypot(ex,ey)||1;m=Math.max(m,((q[0]-a[0])*ey-(q[1]-a[1])*ex)/l*sg);}return m;},outside=q=>Math.min(...hulls.slice(0,scene.length).map(h=>outH(h,q)));
+  // A part goes over the cube when it is on the cube's picture and no box hides it. A box it is not in front of hides it only
+  // where the two overlap on the screen (1.92.1): a thumb on the front face is not "in front" of a layer part way through its
+  // turn beside it, and that layer never covers it.
+  const isFront=(mid,m)=>{const q=P(mid);return outside(q)<=m&&scene.every((b,j)=>outH(hulls[j],q)>m||inFront(mid,[b],cam,-0.02));};
   hands.forEach((h,hi)=>{const act=String(h.active||'').split(','),all=h.active==='all',base=all?'hw':'hf';
     // each group: {z, tone, parts:[{front, d, edge}]}; edge false: the part fills but draws no outline of its own
     const groups=[];
-    const part=(mid,d,edge=true,rad=0,lit='',soft=false)=>({front:ALL||(inFront(mid,scene,cam,-0.02)&&outside(P(mid))<=rad*S+lw+2),fx:more.map((b,j)=>inFront(mid,[b],cam,-0.02)||outH(hulls[scene.length+j],P(mid))>0),d:keep&&!keep(mid)?'':d,edge,lit,soft});
+    const part=(mid,d,edge=true,rad=0,lit='',soft=false)=>({front:ALL||isFront(mid,rad*S+lw+2),fx:more.map((b,j)=>inFront(mid,[b],cam,-0.02)||outH(hulls[scene.length+j],P(mid))>0),d:keep&&!keep(mid)?'':d,edge,lit,soft});
     // the lit side of a shape: a little smaller, moved up and to the left, so the far edge stays in shade
     const LK=0.17,lp=(q,rr)=>[q[0]-rr*LK*0.75,q[1]-rr*LK*0.75];
     const shape=(s,edge=true,cut=1)=>{if(s.soft||s.inner)edge=false;if(s.c){const q=P(s.c),rr=s.r*S;return [part(s.c,circ(q,rr),edge,s.r,circ(lp(q,rr),rr*(1-LK)),!!s.soft)];}

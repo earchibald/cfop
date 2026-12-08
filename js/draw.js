@@ -219,6 +219,7 @@ function faceletPt(idx,opts={}){const g=FACE_GEOM[Math.floor(idx/9)],p=idx%9,i=M
   const q=rot3([0,1,2].map(t=>g.n[t]*1.5+g.r[t]*(j-1)+g.d[t]*(i-1)),yaw,pitch);return [cx+q[0]*S,cy-q[1]*S];}
 function faceFacing(f,opts={}){return rot3(FACE_GEOM[f].n,opts.yaw??-32,opts.pitch??28)[2];}
 // A polygon with a `cut` (a part of it hidden, see liftPolys) is a path with that part as a hole.
+// A sticker with a class that starts with "ft" (a fingertip touches it, js/fingers.js) gets a second shape over it, of the class with a "w" after it: a wash of color over the whole sticker.
 function polysSVG(polys){const g=polys.find(p=>p.glow);
   const shape=(p,pre,rest)=>p.cut?`<path${pre} d="${[p.pts,p.cut].map(P=>'M'+P.map(q=>q.map(v=>v.toFixed(2)).join(',')).join('L')+'Z').join('')}" fill-rule="evenodd"${rest}/>`:
     `<polygon${pre} points="${p.pts.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' ')}"${rest}/>`;
@@ -226,6 +227,7 @@ function polysSVG(polys){const g=polys.find(p=>p.glow);
   shape(p,'',` fill="${p.fill}" filter="url(#cwLiftGlow)" opacity="${p.glow}"`):
   (p.dim!=null?shape(p,p.cls&&!p.dim?` class="${p.cls}"`:'',` fill="#000"${p.op?` opacity="${p.op}"`:''}`):'')+
   (p.dim===0?'':shape(p,p.cls?` class="${p.cls}"`:'',` fill="${p.fill}"${p.faded||p.op?` opacity="${polyOp(p)}"`:''}${p.stroke?` stroke="${p.stroke}" stroke-width="0.6" stroke-linejoin="round"`:''}`)+
+  (p.cls&&p.cls.startsWith('ft')?shape(p,` class="${p.cls}w"`,''):'')+
   (p.ci!=null?polyLabel(p):''))).join('');}
 // How much of a sticker shows: a faded one 0.22, or its dim over black; a dimmed or mirrored one less.
 function polyOp(p){return +((p.faded?p.dim??0.22:1)*(p.op||1)).toFixed(3);}

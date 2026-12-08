@@ -37,7 +37,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   // the stickers the fingertips touch: in the home grip most fingers hold one, none pushes; the picture marks them; half way through a flick one is pushed
   {const home=JSON.parse(run("JSON.stringify([...ftTouch(FINGERING.frameAt(ftProg(),0),null,null).values()])"));
     assert.ok(home.length>=6,'the home grip touches stickers: '+home.length);assert.ok(home.every(k=>k==='ftt'),'held, none pushed');
-    assert.ok(/class="ftt"/.test(pic()),'the picture marks a sticker a finger holds');assert.ok(!/class="ftd"/.test(pic()),'and none as pushed');
+    assert.ok(/class="ftt"/.test(pic()),'the picture marks a sticker a finger holds');assert.equal((pic().match(/class="ftt"/g)||[]).length,(pic().match(/class="fttw"/g)||[]).length,'each with a wash over the whole sticker');assert.ok(!/class="ftd"/.test(pic()),'and none as pushed');
     const flick=JSON.parse(run("(function(){var p=FINGERING.plan('U'),best=[];for(var u=0.3;u<0.8;u+=0.05){var fr=FINGERING.frameAt(p,FINGERING.timeOf(p,0,u)),t=fr.turn&&fr.turn.mi.rad?fr.turn.rad/fr.turn.mi.rad:0,m=ftTouch(fr,'U',t);for(var e of m)if(e[1]==='ftd')best.push(e[0]);}return JSON.stringify(best);})()"));
     assert.ok(flick.length>0,'the finger that drives U pushes a sticker');assert.ok(flick.every(i=>{const f=Math.floor(i/9),p=i%9;return f===0||(f!==3&&p<3);}),'a sticker of the top layer, numbered where it started: '+flick);}
   {const b=pic().slice(pic().indexOf('</defs>'));assert.ok(b.indexOf('hback')<b.indexOf('<polygon')&&b.lastIndexOf('hfront')>b.indexOf('<polygon'),'the cube between them');}

@@ -65,4 +65,11 @@ assert.strictEqual(arm.side,'R');assert.ok(arm.home>0.999,'in the home grip the 
 assert.ok(arm.far>35,'in a wrist turn the forearm goes with the hand: '+arm.far.toFixed(0)+' degrees');assert.ok(arm.jump<12,'and it does not jump: '+arm.jump.toFixed(1)+' degrees in a step');
 assert.strictEqual(arm.n,6,'the forearm is six stations');assert.strictEqual(arm.rim,24,'each an oval');
 assert.strictEqual(arm.inner,8,'four knuckles, three webs and the thumb\'s knuckle draw no line inside the hand');
+// ---- a layer part way through its turn hides only what it covers (1.92.1) ----
+// The left hand never comes over the right layer in the front view: through R2 its parts over the cube are the same as with the layer at rest.
+{const same=j(`(function(){var c=Math.cos,s=Math.sin,ya=-12*Math.PI/180,pi=20*Math.PI/180,cam=function(p){var x=p[0]*c(ya)+p[2]*s(ya),z=-p[0]*s(ya)+p[2]*c(ya);return [x,p[1]*c(pi)-z*s(pi),p[1]*s(pi)+z*c(pi)];};
+  var p=FINGERING.plan('R2',{R:0,L:0}),bad=[];for(var u=0.02;u<1;u+=0.01){var fr=FINGERING.frameAt(p,FINGERING.timeOf(p,0,u)),L=fr.hands.filter(function(h){return h.side==='L';});
+    var o={cam:cam,scale:50,cx:200,cy:185,lw:1.3,id:'t'},a=HANDS.handsSVG(L,Object.assign({turn:fr.turn},o)).front,b=HANDS.handsSVG(L,o).front;if(a!==b)bad.push(+u.toFixed(2));}
+  return bad;})()`);
+  assert.deepStrictEqual(same,[],'the hand that holds keeps every part over the cube through R2: '+same);}
 console.log('hands: the moves, the home grip, the mirror, the fingering of the triggers, reach under 12 mm on '+reach.length+' algorithms, a list of moves, a start grip, the picture, the gloves, the forearm ok');
