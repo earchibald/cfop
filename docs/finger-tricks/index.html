@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Built by build.js from page.html: run node docs/finger-tricks/build.js after a change. -->
+<title>Twistwright Finger Tricks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column; the prototype stage on top, the cube beside its controls when wide.
+   Tokens: Twistwright's own (css/app.css): the gray desk and panels in light mode, the black cube
+   in dark mode, sticker colors, yellow for the current move, orange for prime moves and drills. */
+:root{
+  --bg:#e2e3e8;--panel:#f5f5f7;--panel2:#e4e6eb;--line:#b4b8c2;--text:#121316;--muted:#676a76;--faint:#a3a6b0;
+  --accent:#f8d000;--accent-ink:#121316;--mod:#d4480c;--good:#1a9e37;--link:#1f6fd6;
+  --sW:#fcfcfc;--sY:#f8d000;--sR:#e3262b;--sO:#fb8500;--sG:#25b83c;--sB:#1e78e6;--plastic:#1b1c20;
+  --hand:#c3c6d0;--hand-line:#575b68;--hand-wrist:#eadfa8;--stage:#d7d9e0;
+  --sans:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Azeret Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --r-panel:16px;--r-btn:10px;--r-chip:7px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0d;--panel:#151517;--panel2:#1e1e22;--line:#2a2a30;--text:#f1f0ea;--muted:#8f8f97;--faint:#5a5a62;
+  --accent:#ffd21e;--accent-ink:#0b0b0d;--mod:#ff8f3c;--good:#1cb86b;--link:#5b93ee;
+  --sW:#f3f2ec;--sY:#ffd21e;--sR:#d8283b;--sO:#ff6a1c;--sG:#14a85f;--sB:#2c6fdc;--plastic:#0b0b0d;
+  --hand:#9a9da8;--hand-line:#26272d;--hand-wrist:#e0cd78;--stage:#111114;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0d;--panel:#151517;--panel2:#1e1e22;--line:#2a2a30;--text:#f1f0ea;--muted:#8f8f97;--faint:#5a5a62;
+  --accent:#ffd21e;--accent-ink:#0b0b0d;--mod:#ff8f3c;--good:#1cb86b;--link:#5b93ee;
+  --sW:#f3f2ec;--sY:#ffd21e;--sR:#d8283b;--sO:#ff6a1c;--sG:#14a85f;--sB:#2c6fdc;--plastic:#0b0b0d;
+  --hand:#9a9da8;--hand-line:#26272d;--hand-wrist:#e0cd78;--stage:#111114;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.02;letter-spacing:-.03em}
+h2{font-size:26px;line-height:1.15}
+h3{font-size:17px}
+p{margin:0;max-width:68ch}
+a{color:var(--link)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sq{width:12px;height:12px;border-radius:3px;background:var(--sO);display:inline-block}
+section{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;flex-direction:column;gap:12px}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);padding:18px;min-width:0}
+/* the stage */
+.stagegrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.stagegrid{grid-template-columns:1fr}}
+.stage{background:var(--stage);border-radius:var(--r-panel);border:1px solid var(--line);overflow:hidden;position:relative}
+#ftSvg{display:block;width:100%;height:auto;aspect-ratio:600/470;touch-action:none;cursor:grab}
+#ftSvg:active{cursor:grabbing}
+#ftSvg .cb{fill:var(--plastic);stroke:var(--plastic);stroke-width:1}
+#ftSvg .s0{fill:var(--sW)}#ftSvg .s1{fill:var(--sR)}#ftSvg .s2{fill:var(--sG)}#ftSvg .s3{fill:var(--sY)}#ftSvg .s4{fill:var(--sO)}#ftSvg .s5{fill:var(--sB)}
+#ftSvg .hf,#ftSvg .hw,#ftSvg .ha,#ftSvg .hl,#ftSvg .hh{stroke-linecap:round;stroke-linejoin:round}
+#ftSvg.clear .front{opacity:.5}
+#ftSvg .arr line{stroke:var(--mod);stroke-width:4;stroke-linecap:round}
+#ftSvg .arr polygon{fill:var(--mod)}
+.stagecap{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:var(--r-chip);padding:4px 10px;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip:focus-visible,.btn:focus-visible,.mtile:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-btn);padding:6px 14px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select{border:1px solid var(--line);background:var(--panel);border-radius:var(--r-chip);padding:4px 8px;font-size:14px}
+#ftAlgForm{display:flex;gap:6px}
+#ftAlg{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-chip);padding:6px 10px;font-family:var(--mono);font-size:14px}
+#ftErr{color:var(--mod);font-size:13px;min-height:0}
+#ftErr:empty{display:none}
+.moves{display:flex;flex-wrap:wrap;gap:5px}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:5px 7px 4px;border-radius:var(--r-chip);background:var(--panel2);border:1px solid transparent;cursor:pointer}
+.mtile b{font-family:var(--mono);font-size:17px;font-weight:500;line-height:1.2}
+.mtile span{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.mtile.prime b{color:var(--mod);font-weight:700}
+.mtile.rg{background:transparent;border:1px dashed var(--line)}
+.mtile.on{background:var(--accent);color:var(--accent-ink)}
+.mtile.on span{color:var(--accent-ink)}
+.mtile.prime.on{background:var(--mod);color:#fff}.mtile.prime.on b,.mtile.prime.on span{color:#fff}
+#ftSay{min-height:3.1em;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:4px;vertical-align:1px;margin-right:5px}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel2)}
+td.mv{font-family:var(--mono);font-weight:500;white-space:nowrap}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.cube-yes{color:var(--good);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{display:flex;gap:8px;align-items:baseline}
+.card h3 .k{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500}
+ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:68ch}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.pipe{grid-template-columns:1fr}}
+.pipe .st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;position:relative;min-width:0}
+.pipe .st b{font-size:15px}.pipe .st span{font-size:13px;color:var(--muted)}
+.pipe .st .fn{font-family:var(--mono);font-size:11.5px;color:var(--text);overflow-wrap:anywhere}
+pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+/* tab mock */
+.mock{background:var(--stage);border:1px solid var(--line);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.62fr);gap:12px;min-height:300px}
+@media (max-width:820px){.mock{grid-template-columns:1fr}}
+.rail{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;align-self:start;min-width:150px}
+.rail div{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;font-size:14px}
+.rail div .k{font-family:var(--mono);font-size:11px;color:var(--faint);width:10px}
+.rail div i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.rail div.new{background:var(--panel2);font-weight:600;outline:1.5px solid var(--sO)}
+.mstage{border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:var(--muted);font-size:14px;min-height:220px}
+.mstage .big{font-size:15px;color:var(--text);font-weight:500}
+.msheets{display:flex;flex-direction:column;gap:8px}
+.msheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.msheet b{font-size:13.5px}
+.qa{display:flex;flex-direction:column;gap:10px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.q .rec{font-size:14px}.q .rec b{color:var(--good)}
+ol.src{margin:0;padding-left:22px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.note{border-left:3px solid var(--sO);padding:6px 0 6px 12px;color:var(--muted);font-size:14px;max-width:72ch}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+</head><body>
+<div class="wrap">
+
+<header class="head">
+  <div class="eyebrow"><span class="sq" aria-hidden="true"></span>Twistwright · proposal · December 2026</div>
+  <h1>Finger tricks</h1>
+  <p class="lede">A new Fingers section for CFOP. It shows the hands on the cube for each move, then runs drills. A smart cube can grade them. Below: a working prototype of the hands, the research behind it, the exercises, the system, and where it goes on the page.</p>
+</header>
+
+<section aria-labelledby="proto">
+  <div class="head"><span class="lbl">Prototype</span><h2 id="proto">Hands on the cube</h2>
+    <p class="muted">This is the proposed engine, running live. The hand bones have real lengths. Each fingertip reaches its contact through inverse kinematics. A small search picks the grip and the finger for each move. Drag the picture to look around. Double-click it to reset the view.</p></div>
+  <div class="stagegrid">
+    <div class="stage"><svg id="ftSvg" viewBox="0 0 600 470" role="img" aria-label="Two hands turning a cube"></svg><span class="stagecap">Drag to look around</span></div>
+    <div class="side panel">
+      <div class="chips" id="ftPresets" aria-label="Moves and triggers"></div>
+      <form id="ftAlgForm"><label class="lbl" for="ftAlg" style="position:absolute;left:-9999px">Moves</label><input id="ftAlg" autocomplete="off" spellcheck="false" placeholder="Type moves, e.g. R U R' U'"><button class="btn" type="submit" title="Play these moves">Play these</button></form>
+      <div id="ftErr" role="status"></div>
+      <div class="moves" id="ftMoves" aria-label="The moves, with the finger for each"></div>
+      <p id="ftSay" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="ftPrev" title="Back one move">‹ Back</button><button class="btn primary" id="ftPlay" title="Play or pause">Pause</button><button class="btn" id="ftNext" title="On one move">Next ›</button></div>
+      <div class="row">
+        <label class="small">Speed <select id="ftSpeed" title="Speed of the moves"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
+        <label class="small">View <select id="ftView" title="Where the camera looks from"><option value="front" selected>Front</option><option value="above">Above, as the videos show it</option><option value="iso">Front right</option><option value="back">Back</option><option value="under">Under</option></select></label>
+        <label class="small row" title="See the cube through the hands in front of it"><input type="checkbox" id="ftClear"> See-through hands</label>
+      </div>
+      <p class="small muted" id="ftGrip"></p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>finger that turns</span><span><i style="background:var(--hand-wrist)"></i>wrist turn</span><span><i style="background:var(--mod)"></i>push direction</span></div>
+      <p class="small muted">Under each move: <span class="mono">W</span> wrist, <span class="mono">I M R P T</span> index, middle, ring, pinky, thumb. Capitals for the right hand, small letters for the left. These letters come from the SpeedSolving wiki's finger-trick notation.</p>
+    </div>
+  </div>
+  <p class="note">The home grip is set from four tutorial videos: the thumbs low on the front, three fingers down the back. The contact of each trick still comes from written descriptions. In the worst case a fingertip misses its contact by about 12 mm. The table below gives each number.</p>
+</section>
+
+<section aria-labelledby="research">
+  <div class="head"><span class="lbl">Research</span><h2 id="research">What cubers do with their fingers</h2>
+    <p class="muted">Sources agree on the main tricks. They differ on F, F', B and the slices. Each turn direction here was checked against the cube's geometry. Some web guides get R, R' or D backwards.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>Home grip</h3><p class="small">Both thumbs on the front face, on its bottom row, either side of the middle column. The index, middle and ring fingers go down the back of their own side: top row, middle row, bottom row. The pinkies hang under the cube. The palms do not touch the cube. The reference videos show this grip. Most last-layer algorithms start and end here with no regrip. Our onboarding's hold page already puts its fingertip pads in these places.</p></div>
+    <div class="card"><h3>Thumb on the bottom <span class="k">TD</span></h3><p class="small">The right thumb under the cube, the fingers on top. It is the home grip turned by R'. An R from here ends in home grip with the index behind the top layer, ready for U. So the sexy move starts here: the wiki writes it <span class="mono">{tF, TD} R U(I2) R' U'(i1)</span>. The prototype's search finds this start by itself.</p></div>
+    <div class="card"><h3>Regrip</h3><p class="small">Any change of hand position that is not a turn. Good fingering avoids regrips. Feliks Zemdegs says to drill the regrip into each algorithm, from last-slot-plus-last-layer scrambles. A hand that turns past its range must regrip. The prototype marks a regrip with a dashed ↺ tile.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Move</th><th>Trick (right-handed)</th><th>Contact and direction</th><th>Alternatives and disagreements</th></tr></thead>
+    <tbody>
+      <tr><td class="mv">R R' R2</td><td>Right wrist</td><td>The hand holds the right layer: thumb in front, fingers behind, and the wrist rolls it. R rolls the front up.</td><td>Feliks: a "subtle tilt", not a big movement. Index or ring-finger R/R' in some guides fails the geometry check.</td></tr>
+      <tr><td class="mv">L L' L2</td><td>Left wrist</td><td>The mirror of R.</td><td>None.</td></tr>
+      <tr><td class="mv">U</td><td>Right index push</td><td>The pad on the back of the top-right-back corner. It pushes the corner toward you.</td><td>From thumb-down grip: the index pushes the front-right corner to the left. The prototype uses this for the Sune's second U.</td></tr>
+      <tr><td class="mv">U'</td><td>Left index push</td><td>The mirror of U, at the back-left corner.</td><td>A right index pull when the left hand is busy.</td></tr>
+      <tr><td class="mv">U2</td><td>Double flick</td><td>The right index, then the right middle finger, from the same corner, in one motion.</td><td>The left double flick for U2'. Eido: one finger does both quarters. Disjointed: the two halves around another move.</td></tr>
+      <tr><td class="mv">D / D'</td><td>Left / right ring push</td><td>The back of the bottom layer, pushed toward you.</td><td>A pinky instead. D2 is ring then pinky.</td></tr>
+      <tr><td class="mv">F</td><td>Right index push</td><td>Down on the top-front-right corner. This is natural from thumb-down grip, after R'.</td><td>A left thumb pushing up at the bottom-left. A left index.</td></tr>
+      <tr><td class="mv">F'</td><td>Right thumb push</td><td>Up on the bottom-right of the front face.</td><td>The pinch F': a left index pushes down at the top-left. A forum poll found no consensus.</td></tr>
+      <tr><td class="mv">M' / M2</td><td>Left ring push</td><td>The back edge of the bottom face, pushed toward you. M2 is pinky then ring.</td><td>Sources differ on the fingers for M2. Few describe M clearly.</td></tr>
+      <tr><td class="mv">B, S, E</td><td>No standard trick</td><td>Usually avoided by a rotation.</td><td>trangium's simulator models a few. They are not a community standard.</td></tr>
+    </tbody></table></div>
+  <div class="grid2">
+    <div class="card"><h3>Triggers</h3><ul class="tight small">
+      <li><b>Sexy move</b> R U R' U': wrist, right index, wrist, left index. No regrip.</li>
+      <li><b>Sledgehammer</b> R' F R F': wrist, right index down, wrist, right thumb up.</li>
+      <li><b>Sune</b> R U R' U R U2 R': the U2 as a double flick. The second U comes from the front, or from the left hand.</li>
+      <li><b>Pinch R U R'</b>: after R, the thumb and index pinch the top-right-back corner forward.</li>
+      <li><b>Hedgeslammer</b> F R' F' R: hard. People report lock-ups.</li></ul></div>
+    <div class="card"><h3>Order to learn</h3><ul class="tight small">
+      <li>Home grip, then R and L by the wrist, U and U' by the index fingers.</li>
+      <li>Then F, F', D and D'. Then the triggers: sexy move, sledgehammer, Sune.</li>
+      <li>Then double flicks, the pinch F', M moves, and regrip-free algorithms.</li>
+      <li>Feliks says to check finger tricks early, to avoid bad habits. Expect to get slower on a new trick before you get faster.</li></ul></div>
+    <div class="card"><h3>No one animates hands</h3><p class="small">We found no app or site that draws animated hands doing finger tricks. People learn from hand-cam videos. The nearest prior work is text: the wiki's notation, a per-turn finger cue in an open-source tutorial, and trangium's <span class="mono">algSpeed.js</span>. That simulator tracks each finger and wrist state and inserts regrips by search. It is the closest relative of the fingering search here.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="ex">
+  <div class="head"><span class="lbl">Exercises</span><h2 id="ex">The drills the tab would run</h2>
+    <p class="muted">Each drill shows the hands first. Then you do it. A smart cube times every move, so it grades the drill itself. A regular cube gets a metronome and a timer. The virtual cube runs on keys, so it can show a drill but cannot train fingers.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Drill</th><th>How it runs</th><th>It trains</th><th>Measured</th><th>Smart cube adds</th></tr></thead>
+    <tbody>
+      <tr><td><b>One trick</b></td><td>One move over and over, U ×4 or R ×4, which brings the cube back. Then pairs: U U', R R', D D'.</td><td>Each trick alone</td><td>Reps in 10 s</td><td>Time per move, how even the moves are</td></tr>
+      <tr><td><b>Trigger ×6</b></td><td>Sexy move ×6 and Sune ×6 bring the cube back to solved. Sledgehammer ×6 does too. The hands play once first.</td><td>Triggers, U/U' alternation</td><td>Time for six</td><td>Pauses inside the trigger, the slowest move</td></tr>
+      <tr><td><b>Double flicks</b></td><td>U2 then U2', on each hand, as one motion.</td><td>U2 speed</td><td>Reps in 10 s</td><td>The gap between the two quarters</td></tr>
+      <tr><td><b>Metronome</b></td><td>One turn per beat from 60 BPM. Five BPM faster after a clean minute. "You may turn slowly, but never stop."</td><td>Even turning, lookahead</td><td>BPM held</td><td>Each turn against its beat: early, late, missed</td></tr>
+      <tr><td><b>Algorithm runs</b></td><td>Your OLL · PLL selection, each ×5, with the fingering line under the moves.</td><td>Execution</td><td>Time per algorithm</td><td>Hesitations, and turns per second (TPS) inside the algorithm</td></tr>
+      <tr><td><b>No regrips</b></td><td>Last-slot-plus-last-layer scrambles. The plan marks where a regrip goes. You practice the way into each algorithm.</td><td>Removing regrips</td><td>Time from the last slot</td><td>Regrips detected: the gyro sees the cube turn in your hands with no move</td></tr>
+      <tr><td><b>Weak hand</b></td><td>The mirrors: L' U' L U, and the left-hand Sune.</td><td>Ambidexterity</td><td>Time for six</td><td>As trigger ×6</td></tr>
+      <tr><td><b>TPS test</b></td><td>10 seconds of sexy moves.</td><td>Raw speed</td><td>TPS</td><td>TPS by move, the best two-second burst</td></tr>
+      <tr><td><b>Slow solve</b></td><td>A full solve at half speed with the metronome, with no stops.</td><td>Lookahead</td><td>Pass or fail</td><td>The longest stop</td></tr>
+    </tbody></table></div>
+  <p class="small muted">Targets from the sources, for scale. Sub-20 means about 2.5 TPS. Sub-10 is about 9 TPS. One-handed sexy move ×6 has a record of 1.96 s. "Sexy move ×6 under 4 s" is a goal one site gives, and that site is not reliable. Forum advice: thousands of reps with the wrong trick make you slower. Get the trick right before you add reps.</p>
+</section>
+
+<section aria-labelledby="sys">
+  <div class="head"><span class="lbl">System</span><h2 id="sys">How the hands work</h2>
+    <p class="muted">There are five pure modules with no DOM, in the same style as <span class="mono">js/draw.js</span>. Units are cube units: the cube is 3 wide, so a unit is 18.7 mm of a 56 mm cube. The axes are those of <span class="mono">draw.js</span>.</p></div>
+  <div class="pipe" role="list">
+    <div class="st" role="listitem"><b>1 · Hand model</b><span>Bones from X-ray means, joint ranges from goniometry. Each digit is a chain: the knuckle bends and spreads, the two finger joints bend, and DIP = ⅔ PIP.</span><span class="fn">DIGITS, solveDigit</span></div>
+    <div class="st" role="listitem"><b>2 · Grip fitter</b><span>It searches for the wrist pose that puts every fingertip on its contact. It penalizes joints near their limits and any part inside the cube. It runs once, in 78 ms.</span><span class="fn">fitGrip, HOME</span></div>
+    <div class="st" role="listitem"><b>3 · Fingering</b><span>For each move, the trick this hand can reach from its grip. If none can be reached, a regrip goes first. It searches nine start grips and keeps the one with the fewest regrips.</span><span class="fn">TRICKS, compile, chooseStart</span></div>
+    <div class="st" role="listitem"><b>4 · Timeline</b><span>Reach, press, drive with the layer, let go, go home. A wrist turn carries the hand with its layer. Fingers resting on a turning layer lift clear.</span><span class="fn">frameAt</span></div>
+    <div class="st" role="listitem"><b>5 · Drawing</b><span>Each bone is a capsule, the palm a rounded pad. Each piece is drawn behind or in front of the cube by an exact test, so <span class="mono">cubePolys</span> needs no change.</span><span class="fn">renderScene, inFront</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Realistic placement</h3><ul class="tight small">
+      <li><b>Bones:</b> Buryanov &amp; Kotiuk 2010, plus the fingertip's soft tissue. Index 39.8 / 22.4 / 19.6 mm. Thumb 46.2 / 31.6 / 27.4 mm.</li>
+      <li><b>Widths:</b> from DIP joint widths (Shirato 2017), about 15 mm at the index. One fingertip covers about one sticker, as a real one does.</li>
+      <li><b>Limits:</b> knuckle −25° to 90°, PIP 0° to 107°, abduction about ±20° (Lee &amp; Jung 2015). DIP is tied to PIP at ⅔, the coupling most hand rigs use.</li>
+      <li><b>Contacts</b> are points on the cube's edges with a pad normal, not centers of faces. A flick rides the layer for about half its quarter turn, then lets go, and the layer runs on by itself.</li></ul></div>
+    <div class="card"><h3>The depth rule</h3><p class="small">A point outside a convex box is in front of the box when it lies beyond one of the faces that look at the camera. The ray from the point to the camera can then never enter the box. If the point fails this test and the ray misses the box, the two do not overlap on screen, so drawing it behind is correct too. So every piece of hand splits into two exact layers: behind the cube and in front of it. During a turn the test runs against each block of the cube: the turning slab and the still layers.</p>
+      <p class="small">That maps onto hooks the site already has: <span class="mono">screenCube</span>'s <span class="mono">under</span> and <span class="mono">over</span>, which the onboarding's fingertip pads use. The player and the details window need the same two hooks.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Algorithm</th><th>Start grip found</th><th>Regrips</th><th>Worst reach error</th><th>Where</th></tr></thead>
+    <tbody id="valRows">
+      <tr><td><b>Sexy move</b><br><span class="mono small muted">R U R' U'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">12 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>Sledgehammer</b><br><span class="mono small muted">R' F R F'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">5 mm</td><td class="small">F', right thumb</td></tr>
+      <tr><td><b>Sune</b><br><span class="mono small muted">R U R' U R U2 R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">U2, right middle</td></tr>
+      <tr><td><b>Antisune</b><br><span class="mono small muted">R U2 R' U' R U' R'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">7 mm</td><td class="small">U2, right middle</td></tr>
+      <tr><td><b>F sexy F'</b><br><span class="mono small muted">F R U R' U' F'</span></td><td>right thumb bottom, left home</td><td class="num">0</td><td class="num">2 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>T perm</b><br><span class="mono small muted">R U R' U' R' F R2 U' R' U' R U R' F'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">12 mm</td><td class="small">U, right index</td></tr>
+      <tr><td><b>D D'</b><br><span class="mono small muted">D D'</span></td><td>right home, left home</td><td class="num">0</td><td class="num">3 mm</td><td class="small">D, left ring</td></tr>
+    </tbody></table></div>
+  <p class="small muted">Reach error is how far the driving fingertip is from its contact while it drives, at the worst instant of the algorithm. The home grip's own fit misses by 2 mm at most. A test in the build would hold these numbers. It would also check that no capsule enters the cube and that no joint leaves its range.</p>
+  <pre aria-label="A trick in the table">// A trick: which hand and digit, where the pad meets the cube, how far it rides the layer.
+U: [ {hand:'R', kind:'flick', digit:'index', at:EDGE([0.8,1.5,-1.5],[0,0.55,-1]), follow:0.55},
+     {hand:'R', kind:'push',  digit:'index', at:EDGE([1.5,1.5,1.0],[1,0.6,0.25]), follow:0.5, cost:0.3} ],
+// An algorithm may pin its fingering where the search should not choose (a later option):
+//   fing: "{TD} R U(I) R' U(I) R U2(IM) R'"</pre>
+  <div class="card"><h3>Toward accurate, not only plausible</h3><ul class="tight small">
+    <li><b>Footage.</b> You record none. The four tutorial videos in <span class="mono">reference-videos/</span> set the home grip already. Next, take the frames of each trick from them. Run MediaPipe Hand Landmarker offline (21 landmarks, Apache-2.0) and fit the contact points, the follow fraction and the timing. Then replace the hand-tuned numbers. Depth from one camera is weak behind the cube, so use two angles.</li>
+    <li><b>Motion capture.</b> The DexterCap dataset (2026, Apache-2.0 on its card) holds marker capture of hands working a Rubik's cube. Its poses look like MANO parameters, and MANO's model is for non-commercial use only. We would read joint positions, not ship the model. Check this before use.</li>
+    <li><b>Hand sizes.</b> One slider scales the bones from the 5th to the 95th percentile, after ANSUR II. Small hands on a 56 mm cube reach differently.</li>
+    <li><b>Left-handed.</b> Mirror the whole scene and the algorithm. The engine already builds the left hand as the right hand's mirror.</li></ul></div>
+</section>
+
+<section aria-labelledby="tab">
+  <div class="head"><span class="lbl">Placement</span><h2 id="tab">A Fingers tab</h2>
+    <p class="muted">A new CFOP section, fourth on the rail, after the three that train the solve and before the two tools. Orange is its sticker: the Solve tab left orange free in 1.63, and orange already means "a drill".</p></div>
+  <div class="mock" aria-label="A sketch of the Fingers tab in the stage view">
+    <div class="rail" aria-label="The CFOP rail">
+      <div><span class="k">1</span><i style="background:var(--sW);outline:1px solid var(--line)"></i>Cross</div>
+      <div><span class="k">2</span><i style="background:var(--sG)"></i>F2L</div>
+      <div><span class="k">3</span><i style="background:var(--sY)"></i>OLL · PLL</div>
+      <div class="new"><span class="k">4</span><i style="background:var(--sO)"></i>Fingers</div>
+      <div><span class="k">5</span><i style="background:var(--sB)"></i>Lab</div>
+      <div><span class="k">6</span><i style="background:var(--sR)"></i>Reference</div>
+    </div>
+    <div class="mstage"><span class="big">The stage: the player cube with the hands on it</span><span>The hands are a layer of the player, drawn through <span class="mono">under</span> and <span class="mono">over</span>. The action bar gains Hands (on here, a chip elsewhere), See-through and the hand size. The step badge names the trick: "U · right index".</span><span class="small">A smart cube's turns play the hands as you turn. A drill that is wrong shows the trick it expected.</span></div>
+    <div class="msheets">
+      <div class="msheet"><b>Tricks</b><span class="muted">The table above as a list: Grips, Faces, Doubles, Slices, Triggers. Each has Not started, Learning or Learned (<span class="mono">ft-&lt;id&gt;</span> in the case status map). A click plays it.</span></div>
+      <div class="msheet"><b>Drill</b><span class="muted">The drill in use: the target, the count, Start, the metronome with its BPM, Next drill.</span></div>
+      <div class="msheet"><b>Your turning</b><span class="muted">From a smart cube: TPS, evenness, pauses, the slowest trick, a chart by day.</span></div>
+      <div class="msheet"><b>Everywhere</b><span class="muted">Timer, Your moves, the smart cube sheet, as on every tab.</span></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Other tabs</h3><ul class="tight small">
+      <li><b>Reference</b> details: a Hands view beside Top, Side, 3D, Flat and Play. It plays the case with its fingering.</li>
+      <li><b>OLL · PLL Trainer:</b> the fingering letters under the algorithm, behind the spoiler rule like the moves.</li>
+      <li><b>Lab:</b> the fingering line and the regrips of any algorithm typed in, as a speed estimate like trangium's.</li>
+      <li><b>Keys:</b> 4 for Fingers; Lab and Reference move to 5 and 6. In the phone stage, the three sheets are Tricks and Drill, Moves · Timer, and More. The cube with the hands sits on top.</li></ul></div>
+    <div class="card"><h3>Beginner method and levels</h3><ul class="tight small">
+      <li>No new beginner tab. The beginner algorithms lean on R U R' U', so Learn gets a short last lesson, "Turn faster": home grip, R by the wrist, U by the index, the trigger with hands.</li>
+      <li>Level 4 and 5 tracks visit Fingers after OLL · PLL. The level menu lists it as one more place.</li>
+      <li>Getting started's hold page keeps its pads. The hands could replace them later, as one picture system.</li></ul></div>
+    <div class="card"><h3>Smart cube</h3><ul class="tight small">
+      <li>Move times come from the GAN messages the page already reads. A drill grades itself: time per move, gaps, the beat error.</li>
+      <li>Regrip detection: the cube's body turns in the gyro with no move message. This needs a lab experiment first, like the fat-move one.</li>
+      <li>Which finger turned a move cannot be read from the cube. We grade timing, not fingering, and say so in the UI.</li></ul></div>
+    <div class="card"><h3>Saved data</h3><ul class="tight small">
+      <li><span class="mono">cw:ftStatus</span> through the shared case status, <span class="mono">ft-U</span>, <span class="mono">ft-sexy</span>.</li>
+      <li><span class="mono">cw:ftDrills</span>: each drill run, with its count, time, BPM and, from a smart cube, the per-move times.</li>
+      <li><span class="mono">cw:ftHands</span>: See-through, hand size, left-handed.</li>
+      <li>Times go to <span class="mono">cw:times</span> under a <span class="mono">ft</span> scope, so the timer shows them.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="plan">
+  <div class="head"><span class="lbl">Plan</span><h2 id="plan">Build plan</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Phase</th><th>What ships</th><th>Tests</th><th>Version</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><span class="mono">js/hands.js</span> (model, fitter, drawing) and <span class="mono">js/fingering.js</span> (tricks, compile, regrips), both pure. A Hands view in the Reference details.</td><td><span class="mono">test/hands.js</span>: reach under 12 mm on the triggers and the 21 PLLs, no capsule in the cube, joints in range, a fixed start grip for the sexy move</td><td class="num">1.88.0</td></tr>
+      <tr><td class="num">2</td><td>The Fingers tab: the Tricks list with statuses, the Drill sheet with the metronome and rep counts, for a regular and a virtual cube. The phone stage. Keys 4 to 6.</td><td><span class="mono">test/fingers.js</span>, plus tabs, stage view and phone</td><td class="num">1.89.0</td></tr>
+      <tr><td class="num">3</td><td>Smart cube grading: time per move, evenness, beat error, TPS, Your turning. A lab experiment on regrip detection.</td><td>With <span class="mono">fake-gan.js</span> timings</td><td class="num">1.90.0</td></tr>
+      <tr><td class="num">4</td><td>Calibration from the reference videos: the frames of each trick, MediaPipe landmarks, new contact and timing values. A hand-size slider. Left-handed mirroring.</td><td>The phase 1 numbers, tighter</td><td class="num">1.91.0</td></tr>
+    </tbody></table></div>
+</section>
+
+<section aria-labelledby="dec">
+  <div class="head"><span class="lbl">Decisions</span><h2 id="dec">Decided, and one still open</h2></div>
+  <div class="qa">
+    <div class="q"><b>Where on the rail, and what name?</b><span class="rec"><b>Decided:</b> "Fingers", key 4, orange. Lab moves to key 5 and Reference to key 6.</span></div>
+    <div class="q"><b>What should the hands look like?</b><span class="rec"><b>Decided:</b> gray and solid, not skin. A near part is lighter than a far part, and the forearm fades out. A See-through switch, off by default, shows the cube through the hands in front of it.</span></div>
+    <div class="q"><b>Should fingering be automatic or curated?</b><span class="rec"><b>Decided:</b> automatic, with a <span class="mono">fing</span> override on an algorithm in <span class="mono">js/algs.js</span> where the search picks a fingering cubers do not use.</span></div>
+    <div class="q"><b>Where does the footage come from?</b><span class="rec"><b>Decided:</b> you record none. Calibration uses the four tutorial videos in <span class="mono">reference-videos/</span>.</span></div>
+    <div class="q"><b>Show the hands outside Fingers?</b><span class="rec"><b>Still open. Recommended:</b> a Hands chip on the cube box. It is off by default on Cross and F2L, where hands would cover the pieces. In the Reference details it is a view.</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="src">
+  <div class="head"><span class="lbl">Sources</span><h2 id="src">Sources</h2>
+    <p class="small muted">SpeedSolving pages refused automated reads. Their content here comes from search extracts. J Perm's finger-trick video was not read.</p></div>
+  <ol class="src">
+    <li>SpeedSolving wiki: Finger tricks (the notation, push and pull, the sexy move's grip) — https://www.speedsolving.com/wiki/index.php/Finger_tricks</li>
+    <li>CubeSkills, Improving turning speed (Feliks Zemdegs) — https://www.cubeskills.com/blog/improving-turning-speed</li>
+    <li>CubeSkills, How to get faster; Random tips for newer cubers — https://www.cubeskills.com/blog/how-to-get-faster</li>
+    <li>Ruwix, Fingertricks — https://ruwix.com/the-rubiks-cube/fingertricks/</li>
+    <li>SpeedCubeShop, Sub-1-minute on 3x3 — https://speedcubeshop.com/a/blog/sub-1-minute-on-3x3</li>
+    <li>Cubelelo, Finger tricks for faster solves — https://www.cubelelo.com/blogs/cubing/finger-tricks-for-faster-solves-pro-techniques-to-learn</li>
+    <li>jperm.net, Finger tricks — https://jperm.net/3x3/fingertricks</li>
+    <li>trangium, Movecount Coefficient and algSpeed.js — https://trangium.github.io/MovecountCoefficient/</li>
+    <li>SpeedSolving threads: Hedgeslammer fingertricks; Finger trick notation; one-handed sexy ×6 challenge</li>
+    <li>Buryanov &amp; Kotiuk, Proportions of Hand Segments, Int. J. Morphol. 28(3), 2010 — https://www.scielo.cl/pdf/ijmorphol/v28n3/art15.pdf</li>
+    <li>Lee &amp; Jung, finger joint ranges of motion, Safety and Health at Work 2015 — https://pmc.ncbi.nlm.nih.gov/articles/PMC4372184/</li>
+    <li>Shirato et al., DIP joint widths, J Phys Ther Sci 2017 — https://pmc.ncbi.nlm.nih.gov/articles/PMC5702813/</li>
+    <li>Neff &amp; Seidel 2006 (DIP = ⅔ PIP, after Lin et al. 2000); Hong &amp; Dollar, EMBC 2020 (hands on a cube)</li>
+    <li>ANSUR II hand dimensions, via https://madegooddesigns.com/tools/hand-size-chart/</li>
+    <li>W3C WebXR Hand Input (25 joints) — https://www.w3.org/TR/webxr-hand-input/ · MediaPipe Hand Landmarker (21 landmarks)</li>
+    <li>DexterCap (Liang et al. 2026) — https://huggingface.co/datasets/pku-mocca/DexterCap</li>
+  </ol>
+</section>
+
+</div>
+<script src="core.js"></script>
+<script src="hand.js"></script>
+<script src="render.js"></script>
+<script src="anim.js"></script>
+<script src="ui.js"></script>
+
+</body></html>

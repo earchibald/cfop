@@ -42,7 +42,7 @@ const until=async(f,ms=2000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms
   assert.strictEqual(w.smartNiceName('MG_AB12'),'MG');
   assert.strictEqual(w.smartNiceName(''),'GAN cube');
   // ----- no Smart cube tab: five CFOP sections; the sheet only while Smart cube is the cube -----
-  assert.strictEqual($$('#rail button').length,5,'five CFOP sections');
+  assert.strictEqual($$('#rail button').length,6,'six CFOP sections');
   assert.ok(!$('#rail button[data-tab="smart"]')&&!$('#tab-smart'),'no Smart cube tab');
   assert.ok(!shown(win())&&!shown(home()),'no cube picked: no smart cube sheet');
   assert.ok(win().closest('#everyMore')&&home().closest('#everyMore'),'the sheet is in #everyMore, for every section');
@@ -51,7 +51,7 @@ const until=async(f,ms=2000)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms
   assert.strictEqual(picks,0,'no known cube, no getDevices: the sheet does not look by itself');
   click($('#smartTabConnect'));assert.ok(!$('#smartBg'),'Connect a smart cube opens no dialog');assert.strictEqual(picks,1,'it opens the browser\'s chooser at once');
   assert.ok(await until(()=>/No cube was chosen/.test($('#smartTabStatus').textContent)),'no cube chosen: the card says so: '+$('#smartTabStatus').textContent);
-  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'6',bubbles:true}));assert.strictEqual(ev('curTab'),'cross','no sixth section');
+  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'7',bubbles:true}));assert.strictEqual(ev('curTab'),'cross','no seventh section');
   // ----- connect: the page stays; the sheet carries the name and the charge -----
   const c1=w.applyAlg(new Cube(),['R','U',"F'",'L2','D','B',"R'"]);set(c1);
   dev=fakeDevice(4,MAC,cube,{mfData:mfDataFor(MAC),name:'GAN12uiM_A1B2'});

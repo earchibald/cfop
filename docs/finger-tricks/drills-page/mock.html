@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twistwright — Fingers section mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Twistwright tokens (exact match to css/app.css and css/stageview.css) ===== */
+:root{
+  box-sizing:border-box;
+  --bg:#e2e3e8;--panel:#f5f5f7;--panel2:#e4e6eb;--panel3:#d6d8df;--line:#b4b8c2;--text:#121316;--muted:#676a76;--faint:#a3a6b0;--top-bg:#d2d4db;
+  --sticker-W:#fcfcfc;--sticker-Y:#f8d000;--sticker-R:#e3262b;--sticker-O:#fb8500;--sticker-G:#25b83c;--sticker-B:#1e78e6;--sticker-X:#c6c8cf;--sticker-line:#dfe1e6;--sticker-W-edge:#9a9ea9;
+  --primary:#121316;--primary-ink:#ffffff;--accent:#f8d000;--accent-ink:#121316;--good:#1a9e37;--warn:#dd6a14;--bad:#d4262b;--link:#1f6fd6;--mod:#d4480c;
+  --mk-top:var(--sticker-Y);--mk-side:var(--sticker-O);--mk-bottom:var(--sticker-W);--mk-body:#7d8089;
+  --cube-bg:#c3c6cf;--sheen:rgba(255,255,255,.95);--shadow:0 12px 32px rgba(20,22,30,.18);--scrim:rgba(20,22,30,.45);
+  --stage-bg:#cfd2d9;--glass:rgba(245,245,247,.86);--glass-shadow:0 10px 30px rgba(20,22,30,.16);
+  --sans:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Azeret Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r:16px;--rb:10px;--chip:7px;--gap:12px;--pad:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0d;--panel:#151517;--panel2:#1e1e22;--panel3:#27272c;--line:#2a2a30;--text:#f1f0ea;--muted:#8f8f97;--faint:#5a5a62;
+  --sticker-W:#f3f2ec;--sticker-Y:#ffd21e;--sticker-R:#d8283b;--sticker-O:#ff6a1c;--sticker-G:#14a85f;--sticker-B:#2c6fdc;--sticker-X:#36363c;--sticker-line:#0b0b0d;--sticker-W-edge:transparent;
+  --primary:#f3f2ec;--primary-ink:#0b0b0d;--accent:#ffd21e;--accent-ink:#0b0b0d;--good:#1cb86b;--warn:#ff6a1c;--bad:#e8404f;--link:#5b93ee;--mod:#ff8f3c;
+  --mk-top:var(--sticker-W);--mk-side:var(--sticker-R);--mk-bottom:var(--sticker-Y);--mk-body:var(--sticker-line);--top-bg:var(--bg);--cube-bg:var(--panel);--sheen:rgba(255,255,255,.05);--shadow:0 12px 32px rgba(0,0,0,.5);--scrim:rgba(0,0,0,.6);
+  --stage-bg:#111113;--glass:rgba(24,24,27,.8);--glass-shadow:0 10px 30px rgba(0,0,0,.32);color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0d;--panel:#151517;--panel2:#1e1e22;--panel3:#27272c;--line:#2a2a30;--text:#f1f0ea;--muted:#8f8f97;--faint:#5a5a62;
+  --sticker-W:#f3f2ec;--sticker-Y:#ffd21e;--sticker-R:#d8283b;--sticker-O:#ff6a1c;--sticker-G:#14a85f;--sticker-B:#2c6fdc;--sticker-X:#36363c;--sticker-line:#0b0b0d;--sticker-W-edge:transparent;
+  --primary:#f3f2ec;--primary-ink:#0b0b0d;--accent:#ffd21e;--accent-ink:#0b0b0d;--good:#1cb86b;--warn:#ff6a1c;--bad:#e8404f;--link:#5b93ee;--mod:#ff8f3c;
+  --mk-top:var(--sticker-W);--mk-side:var(--sticker-R);--mk-bottom:var(--sticker-Y);--mk-body:var(--sticker-line);--top-bg:var(--bg);--cube-bg:var(--panel);--sheen:rgba(255,255,255,.05);--shadow:0 12px 32px rgba(0,0,0,.5);--scrim:rgba(0,0,0,.6);
+  --stage-bg:#111113;--glass:rgba(24,24,27,.8);--glass-shadow:0 10px 30px rgba(0,0,0,.32);color-scheme:dark;}
+
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.48;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:var(--rb);padding:6px 11px;font-weight:500;line-height:1.3;user-select:none}
+button:hover:not(:disabled){border-color:var(--muted)}
+button.primary{background:var(--primary);color:var(--primary-ink);border-color:transparent;font-weight:600}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button.ghost:hover:not(:disabled){color:var(--text);border-color:var(--line)}
+button.small{padding:4px 9px;font-size:13px}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:5px 9px;font-size:14px}
+.mono{font-family:var(--mono)}.muted{color:var(--muted)}.small{font-size:13px}.hidden{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+p{margin:0 0 8px}p:last-child{margin-bottom:0}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+h2{font-size:20px}h3{font-size:15px}
+
+/* Section stickers */
+[data-sec="cross"]{--sec:var(--sticker-W)}[data-sec="f2l"]{--sec:var(--sticker-G)}[data-sec="ll"]{--sec:var(--sticker-Y)}
+[data-sec="fingers"]{--sec:var(--sticker-O)}[data-sec="lab"]{--sec:var(--sticker-B)}[data-sec="ref"]{--sec:var(--sticker-R)}
+.sec-sq{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--sec,var(--faint));flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+
+/* Hotkey badge */
+.hk{display:inline-block;margin-left:5px;min-width:15px;padding:0 3px;font-family:var(--mono);font-size:10px;font-weight:500;line-height:13px;text-align:center;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;vertical-align:1px}
+button.primary .hk{color:inherit;opacity:.82;border-color:color-mix(in srgb,currentColor 40%,transparent)}
+@media (hover:none),(max-width:760px){.hk{display:none}}
+body.phone-preview .hk{display:none}
+.kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+
+/* Top bar */
+.top{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--top-bg);flex:none;z-index:10;min-height:50px;flex-wrap:wrap}
+.top h1{font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px}
+.top .mark{width:28px;height:28px;display:block;flex:none}
+.puzzle{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:var(--chip);padding:4px 8px}
+.top .spacer{flex:1}
+.cdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.cdot.mine{background:var(--sticker-W);box-shadow:inset 0 0 0 1px var(--muted)}
+.cdot.screen{background:var(--sticker-B)}
+.cdot.smart{background:var(--good)}
+.mock-bar{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;border:1px dashed var(--line);border-radius:var(--rb);background:color-mix(in srgb,var(--panel) 70%,transparent);font-size:12px}
+.mock-bar .lbl{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.status-sel{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:var(--chip);overflow:hidden;background:var(--panel)}
+.status-sel button{border-radius:0;border:0;background:transparent;padding:3px 8px;font-size:12px;color:var(--muted)}
+.status-sel button+button{border-left:1px solid var(--line)}
+.status-sel button.on,.status-sel button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+
+/* ===== Stage view shell ===== */
+.stage-host{flex:1;min-height:0;position:relative;background:var(--stage-bg);overflow:hidden}
+.svglass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--glass-shadow)}
+.wrap{--svcol:clamp(330px,34vw,490px);--svleft:108px;position:relative;height:100%;width:100%}
+
+/* Glass rail */
+nav#rail{position:absolute;top:16px;left:16px;z-index:4;padding:6px;display:flex;flex-direction:column;gap:2px}
+nav#rail button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:66px;padding:10px 4px 8px;font-size:11px;line-height:1.15;text-align:center;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted)}
+nav#rail button .k{position:absolute;top:3px;right:5px;font-family:var(--mono);font-size:9px;color:var(--faint)}
+nav#rail button .sec-sq{width:14px;height:14px;border-radius:4px;opacity:.8}
+nav#rail button:hover{color:var(--text)}
+nav#rail button.on{background:var(--panel2);border-color:var(--line);color:var(--text);font-weight:600}
+nav#rail button.on .sec-sq{opacity:1}
+
+/* Step badge */
+#svBadge{position:absolute;top:16px;left:var(--svleft);z-index:4;display:flex;align-items:center;gap:9px;padding:7px 12px;font-size:14px;max-width:calc(100% - var(--svleft) - var(--svcol) - 270px);white-space:nowrap}
+#svBadgeSub{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.svinfo{display:inline-flex;align-items:center;gap:3px;background:transparent;border:0;padding:2px 4px;font-size:13px;font-weight:500;color:var(--link);text-decoration:underline dotted;text-underline-offset:3px}
+.svinfo::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:3px}
+
+/* Top right of cube: Scan/Undo + Hold */
+.svtr{position:absolute;top:16px;right:calc(var(--svcol) + 28px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.svtools{display:flex;gap:2px;padding:4px}
+.svtool{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:13px;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--text)}
+.svtool:hover:not(:disabled){border-color:var(--line)}
+.viewbtns{display:flex;align-items:center;gap:5px;padding:5px 8px}
+.viewbtns .lbl{font-size:12px;color:var(--muted)}
+.ht{width:16px;height:16px;padding:0;border-radius:4px;border:1px solid var(--sticker-line);display:inline-block}
+.ht[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Center cube + hands canvas */
+.cube-stage{position:absolute;top:64px;left:var(--svleft);width:calc(100% - var(--svleft) - var(--svcol) - 32px);height:calc(100% - 178px);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s,left .3s,width .3s}
+#stageSvg{width:100%;height:100%;max-width:540px;max-height:430px;display:block;cursor:grab}
+#stageSvg.clear .hand-front{opacity:.48}
+#stageSvg.no-hands .hand-back,#stageSvg.no-hands .hand-front,#stageSvg.no-hands .push-arrow{display:none}
+.stage-caption{font-size:12px;color:var(--muted);margin-top:-6px;text-align:center}
+
+/* Action bar */
+#svActs{position:absolute;left:var(--svleft);bottom:14px;z-index:4;display:flex;align-items:center;gap:2px;padding:4px 6px;flex-wrap:wrap;max-width:calc(100% - var(--svleft) - var(--svcol) - 36px)}
+#svActs .abtn{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;font-size:13px;font-weight:500;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--muted)}
+#svActs .abtn:hover{color:var(--text);border-color:var(--line)}
+#svActs .abtn[aria-pressed="true"]{color:var(--text);background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+#svActs .svsrc{color:var(--text)}
+.svsep{width:1px;align-self:stretch;margin:4px 2px;background:var(--line)}
+.f2lt-box{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;padding:5px 2px 1px;border-top:1px solid var(--line)}
+.f2lstyle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.f2lt-lab{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 5px}
+.f2lstyle button{font-size:12.5px;padding:3px 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.f2lstyle button:hover{color:var(--text)}
+.f2lstyle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+
+/* Right column of sheets */
+#svCol{position:absolute;top:16px;right:16px;bottom:28px;width:var(--svcol);z-index:3;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 3px 10px;transition:opacity .3s}
+.svhead{display:flex;align-items:center;gap:8px;padding:0 4px;flex:none}
+.svhead2{margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.sveb{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#svSec{color:var(--sticker-O)}
+.svtip{flex:1;text-align:right;font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svlink{background:transparent;border:0;padding:2px 4px;font-size:12px;color:var(--link)}
+
+.svsheet{padding:0 14px 14px;flex:none}
+.svbar{display:flex;align-items:center;gap:6px;margin:0 -14px 11px;padding:7px 8px;border-bottom:1px solid var(--line);user-select:none}
+.svsheet.folded .svbar{border-bottom:0;margin-bottom:-14px}
+.svsheet.folded .svbody{display:none}
+.svgrip{color:var(--faint);font-size:12px;letter-spacing:-1px}
+.svtitle{all:unset;flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;padding:2px 4px;border-radius:6px}
+.svtitle:focus-visible{outline:2px solid var(--accent)}
+.svsub{font-weight:400;font-size:12px;color:var(--muted)}
+.svchev{color:var(--muted);font-size:12px;margin-left:auto;transition:transform .2s}
+.svsheet.folded .svchev{transform:rotate(-90deg)}
+.svbody{display:flex;flex-direction:column;gap:10px}
+
+/* Focus overlay (#svBig) */
+body[data-svfocus] :is(.top,nav#rail,#svBadge,#svActs,#svTR,.foot){opacity:.15}
+body[data-svfocus] #svCol{opacity:.18}
+body[data-svfocus] #svCol:hover,body[data-svfocus] nav#rail:hover{opacity:1}
+body[data-svfocus] .cube-stage{left:56px;width:calc(100% - 112px)}
+#svBig{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#svBig.svsolve{align-items:flex-start;padding-top:20px}
+#svBig.svsolved{left:var(--svleft);right:calc(var(--svcol) + 28px)}
+.svcard{pointer-events:auto;padding:20px 30px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.svinsp{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.svinsp .big-num{font-size:66px;font-weight:700;line-height:1}
+.svtime{font-family:var(--mono);font-size:68px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.svwin{border-color:color-mix(in srgb,var(--good) 55%,var(--line));box-shadow:0 0 0 6px color-mix(in srgb,var(--good) 14%,transparent),var(--glass-shadow)}
+.svwin-h{color:var(--good);font-weight:700;font-size:18px}
+.svwin-t{font-family:var(--mono);font-size:48px;font-weight:700;line-height:1}
+.svpill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;padding:2px 9px;font-size:12.5px;color:var(--muted);background:var(--panel)}
+.svpill.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
+
+/* ===== Shared UI pieces from css/app.css ===== */
+.notice{background:var(--panel2);border:1px solid var(--line);border-radius:var(--rb);padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.notice.warn-edge{border-left:3px solid var(--mod)}
+.cl-box{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:var(--rb);background:var(--panel2)}
+.st-lbl{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i.unlearned{box-shadow:inset 0 0 0 1.5px var(--faint)}
+.stbtn{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;font-size:12px;border-radius:var(--chip);background:var(--panel);color:var(--muted);line-height:1.4;white-space:nowrap}
+.stbtn i{width:8px;height:8px;border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--faint)}
+.stbtn.learning{color:var(--text)}.stbtn.learning i{background:var(--sticker-Y);box-shadow:none}
+.stbtn.finished{color:var(--good);border-color:var(--good)}.stbtn.finished i{background:var(--sticker-G);box-shadow:none}
+
+/* Fingering strip (R10) */
+.ft-moves{display:flex;flex-wrap:wrap;gap:5px}
+.ft-tile{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:38px;padding:4px 6px 3px;border-radius:var(--chip);background:var(--panel);border:1px solid var(--line);cursor:pointer}
+.ft-tile b{font-family:var(--mono);font-size:16px;font-weight:500;line-height:1.15}
+.ft-tile span{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.1}
+.ft-tile.prime{background:color-mix(in srgb,var(--mod) 16%,transparent);border-color:color-mix(in srgb,var(--mod) 40%,transparent)}
+.ft-tile.prime b{color:var(--mod);font-weight:700}
+.ft-tile.rg{background:transparent;border:1px dashed var(--line)}
+.ft-tile.cur{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ft-tile.cur span{color:var(--accent-ink)}
+.ft-tile.prime.cur{background:var(--mod);border-color:var(--mod);color:#fff}
+.ft-tile.prime.cur b,.ft-tile.prime.cur span{color:#fff}
+
+/* Tricks list */
+details.ft-grp{border:1px solid var(--line);border-radius:var(--rb);background:var(--panel);overflow:hidden}
+details.ft-grp>summary{padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:var(--panel2);list-style:none}
+details.ft-grp>summary::-webkit-details-marker{display:none}
+.ft-list{display:flex;flex-direction:column}
+.ft-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid var(--line);font-size:13.5px}
+.ft-row.active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.ft-row .pick{all:unset;flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;cursor:pointer;padding:2px 3px;border-radius:5px}
+.ft-row .pick:focus-visible{outline:2px solid var(--accent)}
+.ft-row .mv{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.ft-row .fn{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto;padding-right:4px}
+
+/* Drill sheet parts */
+.ft-beats{display:flex;gap:6px;align-items:center}
+.ft-beat{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line);background:transparent}
+.ft-beat.on{background:var(--accent);border-color:var(--accent)}
+.ft-res-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:1360px){.ft-res-grid{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:center;gap:4px}
+.stats b{display:block;font-size:14px;color:var(--text);font-weight:600}
+.stats .good-val{color:var(--good)}
+.times{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);font-size:12.5px}
+.times span{background:var(--panel);border:1px solid var(--line);padding:2px 6px;border-radius:var(--chip)}
+.times span.best{border-color:var(--good);color:var(--good)}
+
+/* Your turning cards */
+.turn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.turn-card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--rb);padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.turn-card .v{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.15}
+.turn-card .s{font-size:12px;color:var(--muted)}
+.mbar-row{display:grid;grid-template-columns:30px 1fr 48px;align-items:center;gap:8px;font-size:12.5px;font-family:var(--mono)}
+.mbar-track{height:7px;border-radius:4px;background:var(--panel3);overflow:hidden}
+.mbar-fill{height:100%;border-radius:4px;background:var(--muted)}
+.mbar-fill.slow{background:var(--accent)}
+.mbar-fill.fast{background:var(--good)}
+
+/* Footer */
+.foot{position:absolute;right:18px;bottom:6px;z-index:4;font-size:11px;display:flex;gap:12px;color:var(--muted)}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--text);text-decoration:underline}
+
+/* Keys popover */
+.keys-pop{position:fixed;top:58px;right:16px;z-index:40;width:min(360px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);font-size:13px}
+.keys-pop table{width:100%;border-collapse:collapse;margin-top:6px}
+.keys-pop td{padding:4px 4px;border-top:1px solid var(--line);vertical-align:top}
+
+/* ===== Phone stage preview mode (matches css/phone.css) ===== */
+.phone-only{display:none}
+body.phone-preview{background:var(--bg);overflow:auto}
+body.phone-preview .stage-host{overflow:auto;display:flex;justify-content:center;padding:14px 10px 24px;background:var(--bg)}
+body.phone-preview .wrap{width:390px;max-width:100%;height:auto;min-height:780px;background:var(--bg);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;padding-bottom:66px}
+body.phone-preview .desktop-only{display:none!important}
+body.phone-preview .phone-only{display:flex}
+body.phone-preview #svBadge,body.phone-preview #svTR,body.phone-preview #svBig,body.phone-preview .foot{display:none!important}
+body.phone-preview .cube-stage{position:sticky;top:0;left:auto;width:100%;height:auto;background:var(--cube-bg);border-bottom:1px solid var(--line);padding:6px 8px 8px;z-index:5}
+body.phone-preview #stageSvg{max-height:190px;max-width:100%}
+body.phone-preview #svActs{position:static;max-width:none;background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:4px 0 0;justify-content:flex-start}
+body.phone-preview #svActs .desk-chip{display:none}
+body.phone-preview #svActs .f2lt-box{border-top:0;margin-top:0;padding:0;gap:5px}
+body.phone-preview #svActs .f2lstyle{border-radius:999px;background:var(--panel)}
+body.phone-preview #svActs .f2lstyle button{border-radius:999px;padding:4px 9px}
+body.phone-preview #svActs .f2lt-lab{display:none}
+body.phone-preview #svCol{position:static;width:100%;overflow:visible;padding:8px 10px 14px}
+body.phone-preview .svhead,body.phone-preview .svbar{display:none}
+body.phone-preview .svsheet{border-radius:var(--r);background:var(--panel);box-shadow:none;backdrop-filter:none;padding:12px}
+body.phone-preview .svsheet.folded .svbody{display:flex}
+body.phone-preview nav#rail{position:sticky;top:auto;left:0;right:0;bottom:0;margin-top:auto;flex-direction:row;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--panel);box-shadow:none;backdrop-filter:none;padding:4px 4px 6px;z-index:8}
+body.phone-preview nav#rail button{flex:1 1 0;width:auto;padding:5px 2px 4px;font-size:10.5px;gap:3px}
+body.phone-preview nav#rail button .k{display:none}
+body.phone-preview nav#rail button .sec-sq{width:15px;height:15px}
+.phseg{gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:8px 10px 0}
+.phseg button{flex:1 1 0;padding:7px 4px;font-size:13px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted)}
+.phseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.st-seg{border:1px solid var(--line);border-radius:var(--rb);overflow:hidden;background:var(--panel2);margin:8px 10px 0}
+.st-seg button{flex:1;border:0;border-radius:0;background:transparent;padding:6px 6px;font-size:13px;color:var(--muted)}
+.st-seg button+button{border-left:1px solid var(--line)}
+.st-seg button[aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
+.ph-live-banner{margin:0 0 6px;padding:8px 10px;border-radius:var(--rb);background:color-mix(in srgb,var(--accent) 16%,var(--panel));border:1px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+@media (max-width:760px){
+  body{overflow:auto}
+  .stage-host{overflow:visible}
+  .wrap{height:auto;display:flex;flex-direction:column;padding-bottom:68px}
+  .desktop-only,#svBadge,#svTR,#svBig,.foot{display:none!important}
+  .phone-only{display:flex}
+  .cube-stage{position:sticky;top:50px;left:auto;width:100%;height:auto;background:var(--cube-bg);border-bottom:1px solid var(--line);padding:6px 8px 8px;z-index:5}
+  #stageSvg{max-height:190px}
+  #svActs{position:static;max-width:none;background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:4px 0 0}
+  #svActs .desk-chip{display:none}
+  #svActs .f2lt-box{border-top:0;margin-top:0;padding:0}
+  #svCol{position:static;width:100%;overflow:visible;padding:8px 10px}
+  .svhead,.svbar{display:none}
+  .svsheet{padding:12px;box-shadow:none;backdrop-filter:none;background:var(--panel)}
+  .svsheet.folded .svbody{display:flex}
+  nav#rail{position:fixed;top:auto;left:0;right:0;bottom:0;flex-direction:row;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--panel);box-shadow:none;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:12}
+  nav#rail button{flex:1 1 0;width:auto;padding:5px 2px 4px;font-size:10.5px}
+  nav#rail button .k{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Twistwright top bar ===== -->
+<header class="top">
+  <h1>
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+      <polygon points="18,3 31,10 18,17 5,10" fill="var(--mk-top)" stroke="var(--mk-body)" stroke-width="1.3"/>
+      <polygon points="5,10 18,17 18,32 5,25" fill="var(--mk-bottom)" stroke="var(--mk-body)" stroke-width="1.3"/>
+      <polygon points="18,17 31,10 31,25 18,32" fill="var(--mk-side)" stroke="var(--mk-body)" stroke-width="1.3"/>
+    </svg>
+    Twistwright
+  </h1>
+  <button type="button" class="puzzle" title="Method: CFOP">CFOP <span aria-hidden="true">▾</span></button>
+
+  <!-- Interactive preview controls for evaluating cube source, layout, and drill state -->
+  <div class="mock-bar" role="group" aria-label="Mock preview controls">
+    <span class="lbl">Cube</span>
+    <div class="status-sel" id="srcToggle">
+      <button type="button" data-src="mine" title="Preview with a regular cube">Regular</button>
+      <button type="button" data-src="screen" title="Preview with the virtual cube">Virtual</button>
+      <button type="button" data-src="smart" class="on" title="Preview with a smart cube">Smart</button>
+    </div>
+    <span class="lbl" style="margin-left:4px">Layout</span>
+    <div class="status-sel" id="layoutToggle">
+      <button type="button" data-lay="desktop" class="on" title="Show the desktop stage view">Stage</button>
+      <button type="button" data-lay="phone" title="Show the phone stage preview">Phone</button>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+  <button type="button" class="small ghost" id="themeBtn" title="Switch between the light and the dark look">Theme</button>
+  <button type="button" class="small ghost" id="helpBtn" title="Hotkeys (?)">Keys<span class="hk" aria-hidden="true">?</span></button>
+</header>
+
+<!-- ===== Stage host ===== -->
+<div class="stage-host">
+<div class="wrap" id="wrap">
+
+  <!-- Step badge (desktop stage view) -->
+  <div id="svBadge" class="svglass" data-sec="fingers">
+    <i class="sec-sq" aria-hidden="true"></i>
+    <b>Fingers</b>
+    <span id="svBadgeSub">Sexy move · R U R' U'</span>
+    <button type="button" class="svinfo" title="The scramble: its moves, New scramble, Restore scramble and Speedy Solve">Scramble Info ▾</button>
+  </div>
+
+  <!-- Top right of cube: Scan or paint (regular cube only), Undo, Hold row -->
+  <div id="svTR" class="svtr">
+    <div class="svglass svtools">
+      <button type="button" class="svtool hidden" id="svScan" title="Show the page your cube as it is now: scan it or paint its colors">Scan or paint</button>
+      <button type="button" class="svtool" id="undoBtn" disabled title="Nothing to undo">Undo</button>
+    </div>
+    <div class="svglass viewbtns" aria-label="Hold colors">
+      <span class="lbl" title="The color on top as you hold the cube">Top</span>
+      <button type="button" class="ht" aria-pressed="true" style="background:var(--sticker-Y)" title="Hold yellow on top"></button>
+      <button type="button" class="ht" aria-pressed="false" style="background:var(--sticker-W)" title="Hold white on top"></button>
+      <span class="lbl" title="The color toward you as you hold the cube">Front</span>
+      <button type="button" class="ht" aria-pressed="true" style="background:var(--sticker-G)" title="Hold green toward you"></button>
+      <button type="button" class="ht" aria-pressed="false" style="background:var(--sticker-O)" title="Hold orange toward you"></button>
+      <button type="button" class="small ghost" id="netBtn" aria-pressed="false" title="The six faces unfolded flat. Press again for the cube">Net</button>
+    </div>
+  </div>
+
+  <!-- Center stage: single cube with two solid gray hands placeholder -->
+  <section class="cube-stage" aria-label="Cube and hands stage">
+    <svg id="stageSvg" viewBox="0 0 540 410" role="img" aria-label="3x3 cube held by two gray hands">
+      <defs>
+        <linearGradient id="armL" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--sticker-X)" stop-opacity="0"/>
+          <stop offset="100%" stop-color="var(--sticker-X)" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="armR" x1="1" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="var(--sticker-X)" stop-opacity="0"/>
+          <stop offset="100%" stop-color="var(--sticker-X)" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Back hand layer (behind cube) -->
+      <g class="hand-back">
+        <!-- Left back fingers -->
+        <rect x="148" y="138" width="22" height="62" rx="11" fill="var(--faint)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="166" y="168" width="22" height="58" rx="11" fill="var(--faint)" stroke="var(--line)" stroke-width="2"/>
+        <!-- Right back fingers (active index highlighted in --accent) -->
+        <rect id="rightIndexFinger" x="358" y="124" width="24" height="66" rx="12" fill="var(--accent)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="348" y="168" width="22" height="58" rx="11" fill="var(--faint)" stroke="var(--line)" stroke-width="2"/>
+      </g>
+
+      <!-- Placeholder 3x3 cube (rotates angle slightly per selected View) -->
+      <g id="cubeGeom">
+        <!-- Top face (Yellow) -->
+        <polygon points="270,96 364,138 270,180 176,138" fill="var(--sticker-Y)" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="207" y1="124" x2="301" y2="166" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="239" y1="110" x2="333" y2="152" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="239" y1="166" x2="333" y2="124" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="207" y1="152" x2="301" y2="110" stroke="var(--sticker-line)" stroke-width="3"/>
+        <!-- Front-left face (Green) -->
+        <polygon points="176,138 270,180 270,294 176,252" fill="var(--sticker-G)" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="207" y1="152" x2="207" y2="266" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="239" y1="166" x2="239" y2="280" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="176" y1="176" x2="270" y2="218" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="176" y1="214" x2="270" y2="256" stroke="var(--sticker-line)" stroke-width="3"/>
+        <!-- Front-right face (Red) -->
+        <polygon points="270,180 364,138 364,252 270,294" fill="var(--sticker-R)" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="301" y1="166" x2="301" y2="280" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="333" y1="152" x2="333" y2="266" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="270" y1="218" x2="364" y2="176" stroke="var(--sticker-line)" stroke-width="3"/>
+        <line x1="270" y1="256" x2="364" y2="214" stroke="var(--sticker-line)" stroke-width="3"/>
+      </g>
+
+      <!-- Push direction arrow (--mod orange) -->
+      <g class="push-arrow" id="pushArrow">
+        <line x1="358" y1="118" x2="296" y2="108" stroke="var(--mod)" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="286,106 302,100 299,116" fill="var(--mod)"/>
+      </g>
+
+      <!-- Front hand layer (in front of cube; fades to 0.48 when See-through is on) -->
+      <g class="hand-front">
+        <!-- Left forearm fading out -->
+        <path d="M52,374 L132,270 L166,294 L94,394 Z" fill="url(#armL)"/>
+        <!-- Left palm & front thumb -->
+        <rect x="122" y="196" width="54" height="86" rx="24" fill="var(--sticker-X)" stroke="var(--muted)" stroke-width="2"/>
+        <path d="M164,224 C186,216 206,220 218,232 C226,240 220,255 206,253 L166,246 Z" fill="var(--panel3)" stroke="var(--muted)" stroke-width="2"/>
+        <!-- Right forearm fading out -->
+        <path d="M488,374 L408,270 L374,294 L446,394 Z" fill="url(#armR)"/>
+        <!-- Right palm & thumb -->
+        <rect id="rightPalm" x="364" y="196" width="54" height="86" rx="24" fill="var(--sticker-X)" stroke="var(--muted)" stroke-width="2"/>
+        <path d="M376,224 C354,216 334,220 322,232 C314,240 320,255 334,253 L374,246 Z" fill="var(--panel3)" stroke="var(--muted)" stroke-width="2"/>
+      </g>
+    </svg>
+    <div class="stage-caption" id="stageCaption">View: Front · Solid gray hands · Drag to rotate</div>
+
+    <!-- Action bar (sits at bottom-left on desktop; rows under cube on phone) -->
+    <div id="svActs" class="svglass" role="toolbar" aria-label="Cube and hand controls">
+      <button type="button" class="abtn svsrc desk-chip" id="svSrcBtn" title="The cube you use. Click to switch cube source">
+        <i class="cdot smart" id="svSrcDot" aria-hidden="true"></i>
+        <span id="svSrcName">Smart cube</span>
+      </button>
+      <span class="svsep desk-chip" aria-hidden="true"></span>
+      <button type="button" class="abtn desk-chip" id="animBtn" aria-pressed="true" title="Turn the layer on the cube for each move (A)">Animate<span class="hk" aria-hidden="true">A</span></button>
+      <button type="button" class="abtn desk-chip" aria-pressed="false" title="Show the hidden faces: the back, left and bottom, as in a mirror behind the cube">Hidden faces</button>
+      <button type="button" class="abtn" id="ftHandsBtn" aria-pressed="true" title="Show two gray hands on the cube. Press to hide them.">Hands</button>
+      <button type="button" class="abtn desk-chip" title="Save the cube picture as an image file">Save image</button>
+      <button type="button" class="abtn desk-chip" aria-pressed="false" title="Fill the screen with the cube. Press again, or Esc, to leave (F)">Fullscreen<span class="hk" aria-hidden="true">F</span></button>
+
+      <!-- Hands strip (.f2lt-box): View (4 views, cycled by V) + See-through (T) -->
+      <div class="f2lt-box" id="ftTrainer">
+        <span class="f2lstyle" id="ftView" role="group" aria-label="Hand camera view">
+          <span class="f2lt-lab">View</span>
+          <button type="button" data-view="front" aria-pressed="true" title="Look at the cube from the front (V cycles views)">Front</button>
+          <button type="button" data-view="iso" aria-pressed="false" title="Look at the cube from above and to the right (V cycles views)">Isometric</button>
+          <button type="button" data-view="back" aria-pressed="false" title="Look at the back of the cube to see rear finger pushes (V cycles views)">Back</button>
+          <button type="button" data-view="under" aria-pressed="false" title="Look under the cube to see bottom and slice pushes (V cycles views)">Under</button>
+        </span>
+        <button type="button" class="abtn" id="ftClearBtn" aria-pressed="false" title="Show the cube through the hands in front of it (T)">See-through<span class="hk" aria-hidden="true">T</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phone stage 3-sheet switch (#phSeg) + Fingers sub-switch -->
+  <div class="phseg phone-only" id="phSeg" role="group" aria-label="What shows under the cube">
+    <button type="button" data-ms="sec" aria-pressed="true" title="Tricks, drills, and your turning numbers">Fingers</button>
+    <button type="button" data-ms="play" aria-pressed="false" title="The moves of the scramble with the player's buttons, and the timer">Moves · Timer</button>
+    <button type="button" data-ms="more" aria-pressed="false" title="The CFOP plan and your smart cube">More</button>
+  </div>
+  <div class="st-seg phone-only" id="ftPhoneSeg" role="group" aria-label="Fingers sheets">
+    <button type="button" data-p="ftTricks" aria-pressed="false" title="Show the tricks list and hand player">Tricks</button>
+    <button type="button" data-p="ftDrill" aria-pressed="true" title="Show the turning drills">Drill</button>
+    <button type="button" data-p="ftStats" aria-pressed="false" title="Show your smart cube turning numbers">Your turning</button>
+  </div>
+
+  <!-- Center focus overlay (#svBig) for Counting in, Running, and Result -->
+  <div id="svBig" class="hidden" aria-live="polite"></div>
+
+  <!-- Right column of sheets (#svCol) -->
+  <aside id="svCol" aria-label="Sheets">
+    <div class="svhead">
+      <span class="sveb" id="svSec">Fingers</span>
+      <span class="svtip">Drag a sheet by its title to float it</span>
+      <button type="button" class="svlink" id="svReset" title="Put every sheet of this section back in the column, open">Restore panes</button>
+    </div>
+
+    <!-- SHEET 1: TRICKS -->
+    <section class="svglass svsheet" id="ftTricks">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Tricks sheet">
+          <span>Tricks</span>
+          <span class="svsub" id="trickProgSub">4 of 26 learned</span>
+          <span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <div class="row" style="justify-content:space-between">
+          <span class="legend">
+            <span><i class="unlearned"></i>Not started</span>
+            <span><i style="background:var(--sticker-Y)"></i>Learning</span>
+            <span><i style="background:var(--sticker-G)"></i>Learned</span>
+          </span>
+        </div>
+
+        <div class="notice">
+          <div class="row" style="justify-content:space-between">
+            <span>Next in order: <b id="nextTrickName">R</b>.</span>
+            <button type="button" class="small" id="nextTrickBtn" title="Load the next trick in the learning order on the cube">Show</button>
+          </div>
+        </div>
+
+        <!-- Active trick player box -->
+        <div class="cl-box">
+          <div class="row" style="justify-content:space-between">
+            <b id="activeTrickTitle">Sexy move</b>
+            <button type="button" class="stbtn learning" id="activeTrickStatus" title="Status: Learning. Click to change it: Not started, Learning, Learned"><i></i>Learning</button>
+          </div>
+          <div class="ft-moves" id="trickTiles" aria-label="Moves and fingering"></div>
+          <div class="small muted" id="trickGrip">Start: right thumb on bottom, left home. Regrips: 0.</div>
+          <p class="small" id="trickSay" aria-live="polite">Start with your right thumb on the bottom. Turn R with the right wrist, U with the right index, R' with the right wrist, and U' with the left index.</p>
+          <div class="row">
+            <button type="button" class="small" id="ftPrev" title="Step one move back (←)">‹ Back<span class="hk" aria-hidden="true">←</span></button>
+            <button type="button" class="small primary" id="ftPlay" aria-pressed="false" title="Play the hands through this trick (P)">Play<span class="hk" aria-hidden="true">P</span></button>
+            <button type="button" class="small" id="ftNext" title="Step one move forward (→)">Next ›<span class="hk" aria-hidden="true">→</span></button>
+            <label class="small muted" title="Choose how fast the hands turn each move">Speed
+              <select id="ftSpeed" style="padding:3px 6px;font-size:13px" title="Choose how fast the hands turn each move">
+                <option value="0.5">Slow (0.5×)</option>
+                <option value="1" selected>Normal (1×)</option>
+                <option value="2">Fast (2×)</option>
+              </select>
+            </label>
+            <button type="button" class="small ghost" id="ftDrillThis" title="Open the drill that practices this trick">Drill this</button>
+          </div>
+          <div class="small muted" style="font-size:11.5px"><span class="mono">W</span> wrist · <span class="mono">I</span> index · <span class="mono">M</span> middle · <span class="mono">R</span> ring · <span class="mono">P</span> pinky · <span class="mono">T</span> thumb. Capitals = right hand. Small letters = left hand. <span class="mono">↺</span> = regrip.</div>
+        </div>
+
+        <!-- Filter -->
+        <div class="row" style="justify-content:space-between">
+          <span class="st-lbl">Learning order</span>
+          <div class="status-sel" id="trickFilter" role="group" aria-label="Filter tricks">
+            <button type="button" data-f="all" class="on" title="Show every trick">All</button>
+            <button type="button" data-f="unlearned" title="Show tricks marked Not started or Learning">Not learned</button>
+            <button type="button" data-f="learning" title="Show tricks marked Learning">Learning</button>
+            <button type="button" data-f="finished" title="Show tricks marked Learned">Learned</button>
+          </div>
+        </div>
+
+        <!-- Six learning-order groups -->
+        <div id="trickGroups" style="display:flex;flex-direction:column;gap:6px"></div>
+
+        <!-- Check any algorithm (R10) -->
+        <div class="cl-box">
+          <span class="st-lbl">Check any algorithm</span>
+          <form id="ftAlgForm" class="row" style="gap:6px">
+            <input id="ftAlg" class="mono" style="flex:1;min-width:140px" placeholder="Type moves, e.g. R U R' U'" value="R U R' U' R' F R2 U' R' U' R U R' F'" title="Type any sequence of moves to see its fingering and regrips">
+            <button type="submit" class="small" title="Show the fingering, regrips, and animated hands for these moves">Show hands</button>
+          </form>
+          <div id="ftAlgErr" class="small" style="color:var(--mod)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 2: DRILL -->
+    <section class="svglass svsheet" id="ftDrill">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Drill sheet">
+          <span>Drill</span>
+          <span class="svsub" id="drillSub">D2 · Trigger ×6</span>
+          <span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <div class="row">
+          <select id="ftDrillPick" style="flex:1;min-width:150px" title="Pick a finger drill to run">
+            <option value="d1">D1 · One trick</option>
+            <option value="d2" selected>D2 · Trigger ×6</option>
+            <option value="d3">D3 · Double flicks</option>
+            <option value="d4">D4 · Metronome</option>
+            <option value="d5">D5 · Algorithm runs</option>
+            <option value="d6">D6 · No regrips</option>
+            <option value="d7">D7 · Weak hand</option>
+            <option value="d8">D8 · Speed test</option>
+            <option value="d9">D9 · Slow solve</option>
+          </select>
+          <button type="button" class="small" id="ftNextDrill" title="Switch to the next drill (N)">Next drill<span class="hk" aria-hidden="true">N</span></button>
+        </div>
+
+        <!-- Per-drill option row -->
+        <div class="row" id="drillOpts"></div>
+
+        <!-- Instruction + fingering strip -->
+        <p class="small" id="drillInstr"></p>
+        <div class="ft-moves" id="drillTiles" aria-label="Drill target moves and fingering"></div>
+
+        <!-- Cube-source notice (R11, R12) -->
+        <div class="notice" id="drillSrcNote"></div>
+
+        <!-- Interactive state preview switcher (makes all 5 states inspectable in one click) -->
+        <div class="row" style="justify-content:space-between">
+          <span class="st-lbl">Drill state</span>
+          <div class="status-sel" id="statePreview" role="group" aria-label="Preview drill state">
+            <button type="button" data-st="idle" class="on" title="Preview Idle state">Idle</button>
+            <button type="button" data-st="showing" title="Preview Showing the hands state">Hands</button>
+            <button type="button" data-st="countin" title="Preview Counting in state">Count-in</button>
+            <button type="button" data-st="running" title="Preview Running state">Running</button>
+            <button type="button" data-st="result" title="Preview Result state">Result</button>
+          </div>
+        </div>
+
+        <!-- Dynamic drill action & live readout area -->
+        <div class="cl-box" id="drillStageBox"></div>
+
+        <!-- Result + Last results beside it (R9, R13) -->
+        <div class="ft-res-grid" id="drillResGrid">
+          <div class="cl-box hidden" id="drillThisRun"></div>
+          <div class="cl-box" id="drillHistoryBox">
+            <div class="row" style="justify-content:space-between">
+              <span class="st-lbl">Last results</span>
+              <button type="button" class="small ghost" id="clearDrillBtn" title="Delete all saved results for this drill" style="padding:1px 6px;font-size:11.5px">Clear</button>
+            </div>
+            <div class="stats" id="drillStats"></div>
+            <div class="times" id="drillTimes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 3: YOUR TURNING (R13) -->
+    <section class="svglass svsheet" id="ftStats">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Your turning sheet">
+          <span>Your turning</span>
+          <span class="svsub" id="turnSub">Smart cube</span>
+          <span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody" id="turnBody"></div>
+    </section>
+
+    <!-- EVERYWHERE SHEETS (R19) -->
+    <div class="svhead svhead2"><span class="sveb">Everywhere</span></div>
+    <section class="svglass svsheet folded" data-every="play">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Your moves sheet">
+          <span>Your moves</span><span class="svsub">4 moves</span><span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <p class="small muted">The shared player stays synced with the trick or drill on the stage. Your scramble is kept in Scramble Info.</p>
+      </div>
+    </section>
+    <section class="svglass svsheet folded" data-every="play">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Timer sheet">
+          <span>Timer</span><span class="svsub">Times: Fingers</span><span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <div class="mono" style="font-size:34px;font-weight:700;text-align:center">0.00</div>
+        <p class="small muted" style="text-align:center">Hold Space when no drill is running to time a solve.</p>
+      </div>
+    </section>
+    <section class="svglass svsheet folded" id="everySmart" data-every="more">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the Smart cube sheet">
+          <span>Smart cube</span><span class="svsub">Connected · 84%</span><span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <p class="small muted">Connected via Bluetooth. Every turn drives the stage cube and times active finger drills.</p>
+      </div>
+    </section>
+    <section class="svglass svsheet folded" data-every="more">
+      <div class="svbar">
+        <span class="svgrip" aria-hidden="true">⋮⋮</span>
+        <button type="button" class="svtitle" title="Fold or open the CFOP plan sheet">
+          <span>CFOP plan</span><span class="svsub">For this scramble</span><span class="svchev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div class="svbody">
+        <p class="small muted">Reveal a CFOP plan for the shared scramble at any time.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- CFOP Rail: 1 Cross, 2 F2L, 3 OLL · PLL, 4 Fingers (orange), 5 Lab, 6 Reference -->
+  <nav id="rail" class="svglass" aria-label="CFOP sections">
+    <button type="button" data-sec="cross" title="Train the cross: short scrambles and the best plans"><span class="k">1</span><i class="sec-sq"></i>Cross</button>
+    <button type="button" data-sec="f2l" title="Train the first two layers, one pair at a time"><span class="k">2</span><i class="sec-sq"></i>F2L</button>
+    <button type="button" data-sec="ll" title="Train the last layer: the two-look OLL and PLL cases"><span class="k">3</span><i class="sec-sq"></i>OLL · PLL</button>
+    <button type="button" data-sec="fingers" class="on" title="Learn finger tricks and run turning drills"><span class="k">4</span><i class="sec-sq"></i>Fingers</button>
+    <button type="button" data-sec="lab" title="Take an algorithm apart: what each move does, commutators, conjugates"><span class="k">5</span><i class="sec-sq"></i>Lab</button>
+    <button type="button" data-sec="ref" title="Every case with its picture and algorithm"><span class="k">6</span><i class="sec-sq"></i>Reference</button>
+  </nav>
+
+  <footer class="foot">
+    <a href="#" onclick="return false" title="Twistwright source repository">GitHub Repository <span class="mono">v1.89.0</span></a>
+  </footer>
+</div>
+</div>
+
+<!-- Keys card popover -->
+<div class="keys-pop hidden" id="keysPop" role="dialog" aria-label="Keyboard shortcuts">
+  <div class="row" style="justify-content:space-between">
+    <h3>Keys · Fingers</h3>
+    <button type="button" class="small ghost" id="keysClose" title="Close the Keys card (Esc)">Close</button>
+  </div>
+  <table>
+    <tr><td><span class="kbd">1</span>–<span class="kbd">6</span></td><td>switch tab (<span class="kbd">4</span> Fingers, <span class="kbd">5</span> Lab, <span class="kbd">6</span> Reference)</td></tr>
+    <tr><td><span class="kbd">←</span> <span class="kbd">→</span></td><td>one step back or forward</td></tr>
+    <tr><td><span class="kbd">P</span></td><td>play or pause trick animation</td></tr>
+    <tr><td><span class="kbd">V</span></td><td>cycle hand view: Front, Isometric, Back, Under</td></tr>
+    <tr><td><span class="kbd">T</span></td><td>see-through hands on or off</td></tr>
+    <tr><td><span class="kbd">G</span></td><td>start drill or run again</td></tr>
+    <tr><td><span class="kbd">M</span></td><td>metronome sound on or off</td></tr>
+    <tr><td><span class="kbd">N</span></td><td>next drill</td></tr>
+    <tr><td><span class="kbd">H</span></td><td>reveal plan (No regrips)</td></tr>
+    <tr><td><span class="kbd">Space</span></td><td>stop running drill (or Everywhere timer when idle)</td></tr>
+    <tr><td><span class="kbd">A</span> / <span class="kbd">F</span></td><td>animate / fullscreen on or off</td></tr>
+    <tr><td><span class="kbd">Esc</span></td><td>cancel drill or close card</td></tr>
+  </table>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== Data: 26 tricks in R8 learning order ===== */
+  const GROUPS = [
+    { id:'g1', name:'1 · Grips', items:[
+      { id:'home', name:'Home grip', moves:[], code:'—', status:'finished', grip:'Start: right home, left home. Regrips: 0.',
+        say:'Place both thumbs on the front face. Rest your index, middle, and ring fingers on the back of each side. Tuck your pinkies under the cube.' },
+      { id:'td', name:'Thumb on bottom', moves:[], code:'TD', status:'finished', grip:'Start: right thumb on bottom, left home. Regrips: 0.',
+        say:'Place your right thumb under the cube and your right fingers on top. An R turn from here lands in home grip.' },
+      { id:'regrip', name:'Regrip', moves:[{m:'↺',f:'regrip',rg:true}], code:'regrip', status:'finished', grip:'Start: right thumb on bottom, left home. Regrips: 1.',
+        say:'Lift one hand off its layer and move it back to home grip. Good fingering keeps regrips rare.' }
+    ]},
+    { id:'g2', name:'2 · Wrist turns: R and L', items:[
+      { id:'R', name:'R', moves:[{m:'R',f:'W'}], code:'W', status:'learning', drill:'d1', say:'Hold the right layer with your right hand. Roll your right wrist upward to turn R.' },
+      { id:'Rp', name:"R'", moves:[{m:"R'",f:'W'}], code:'W', status:'', drill:'d1', say:"Hold the right layer with your right hand. Roll your right wrist downward to turn R'." },
+      { id:'R2', name:'R2', moves:[{m:'R2',f:'W'}], code:'W', status:'', drill:'d1', say:'Hold the right layer with your right hand. Roll your right wrist through a half turn.' },
+      { id:'L', name:'L', moves:[{m:'L',f:'w'}], code:'w', status:'', drill:'d1', say:'Hold the left layer with your left hand. Roll your left wrist downward to turn L.' },
+      { id:'Lp', name:"L'", moves:[{m:"L'",f:'w'}], code:'w', status:'', drill:'d1', say:"Hold the left layer with your left hand. Roll your left wrist upward to turn L'." },
+      { id:'L2', name:'L2', moves:[{m:'L2',f:'w'}], code:'w', status:'', drill:'d1', say:'Hold the left layer with your left hand. Roll your left wrist through a half turn.' }
+    ]},
+    { id:'g3', name:"3 · Top flicks: U and U'", items:[
+      { id:'U', name:'U', moves:[{m:'U',f:'I'}], code:'I', status:'finished', drill:'d1', say:'Place your right index finger behind the top-right corner. Push that corner toward you.' },
+      { id:'Up', name:"U'", moves:[{m:"U'",f:'i'}], code:'i', status:'learning', drill:'d1', say:'Place your left index finger behind the top-left corner. Push that corner toward you.' }
+    ]},
+    { id:'g4', name:'4 · Front and bottom: F and D', items:[
+      { id:'F', name:'F', moves:[{m:'F',f:'I'}], code:'I', status:'', drill:'d1', say:'Place your right index finger on the top-front-right corner. Push down to turn the front face clockwise.' },
+      { id:'Fp', name:"F'", moves:[{m:"F'",f:'T'}], code:'T', status:'', drill:'d1', say:'Place your right thumb on the bottom-right of the front face. Push up to turn the front face counterclockwise.' },
+      { id:'D', name:'D', moves:[{m:'D',f:'r'}], code:'r', status:'', drill:'d1', say:'Place your left ring finger behind the bottom-left corner. Push that corner toward you.' },
+      { id:'Dp', name:"D'", moves:[{m:"D'",f:'R'}], code:'R', status:'', drill:'d1', say:'Place your right ring finger behind the bottom-right corner. Push that corner toward you.' }
+    ]},
+    { id:'g5', name:'5 · Triggers', items:[
+      { id:'sexy', name:'Sexy move', moves:[{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:"U'",f:'i'}], code:'W I W i', status:'learning', drill:'d2',
+        grip:'Start: right thumb on bottom, left home. Regrips: 0.',
+        say:"Start with your right thumb on the bottom. Turn R with the right wrist, U with the right index, R' with the right wrist, and U' with the left index." },
+      { id:'lsexy', name:'Left sexy move', moves:[{m:"L'",f:'w'},{m:"U'",f:'i'},{m:'L',f:'w'},{m:'U',f:'I'}], code:'w i w I', status:'', drill:'d7',
+        grip:'Start: right home, left thumb on bottom. Regrips: 0.',
+        say:"Start with your left thumb on the bottom. Turn L' with the left wrist, U' with the left index, L with the left wrist, and U with the right index." },
+      { id:'sledge', name:'Sledgehammer', moves:[{m:"R'",f:'W'},{m:'F',f:'I'},{m:'R',f:'W'},{m:"F'",f:'T'}], code:'W I W T', status:'', drill:'d2',
+        say:"Start in home grip. Turn R' with the right wrist, push F down with the right index, turn R up, and push F' up with the right thumb." },
+      { id:'lsledge', name:'Left sledgehammer', moves:[{m:'L',f:'w'},{m:"F'",f:'i'},{m:"L'",f:'w'},{m:'F',f:'t'}], code:'w i w t', status:'', drill:'d7',
+        say:"Start in home grip. Turn L with the left wrist, push F' down with the left index, turn L' up, and push F up with the left thumb." },
+      { id:'sune', name:'Sune', moves:[{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:'U',f:'I'},{m:'R',f:'W'},{m:'U2',f:'IM'},{m:"R'",f:'W'}], code:'W I W I W IM W', status:'', drill:'d2',
+        grip:'Start: right thumb on bottom, left home. Regrips: 0.',
+        say:'Start with your right thumb on the bottom. Push the second U from the front-right corner. Finish U2 with a right double flick.' },
+      { id:'lsune', name:'Left Sune', moves:[{m:"L'",f:'w'},{m:"U'",f:'i'},{m:'L',f:'w'},{m:"U'",f:'i'},{m:"L'",f:'w'},{m:"U2'",f:'im'},{m:'L',f:'w'}], code:'w i w i w im w', status:'', drill:'d7',
+        grip:'Start: right home, left thumb on bottom. Regrips: 0.',
+        say:"Start with your left thumb on the bottom. Push the second U' from the front-left corner. Finish U2' with a left double flick." },
+      { id:'antisune', name:'Anti-Sune', moves:[{m:'R',f:'W'},{m:'U2',f:'IM'},{m:"R'",f:'W'},{m:"U'",f:'i'},{m:'R',f:'W'},{m:"U'",f:'i'},{m:"R'",f:'W'}], code:'W IM W i W i W', status:'', drill:'d2',
+        grip:'Start: right thumb on bottom, left home. Regrips: 0.',
+        say:'Start with your right thumb on the bottom. Turn R, then flick U2 with your right index and middle fingers. Keep both hands steady through the end.' },
+      { id:'lantisune', name:'Left Anti-Sune', moves:[{m:"L'",f:'w'},{m:"U2'",f:'im'},{m:'L',f:'w'},{m:'U',f:'I'},{m:"L'",f:'w'},{m:'U',f:'I'},{m:'L',f:'w'}], code:'w im w I w I w', status:'', drill:'d7',
+        grip:'Start: right home, left thumb on bottom. Regrips: 0.',
+        say:"Start with your left thumb on the bottom. Turn L', then flick U2' with your left index and middle fingers. Keep both hands steady through the end." }
+    ]},
+    { id:'g6', name:'6 · Double flicks, M moves, and algorithms', items:[
+      { id:'U2', name:'U2', moves:[{m:'U2',f:'IM'}], code:'IM', status:'', drill:'d3', say:'Flick the back-right corner with your right index finger. Follow at once with your right middle finger for one smooth half turn.' },
+      { id:'Mp', name:"M'", moves:[{m:"M'",f:'r'}], code:'r', status:'', drill:'d1', say:'Hold both outer layers steady. Push the back-bottom center edge toward you with your left ring finger.' },
+      { id:'M2', name:'M2', moves:[{m:'M2',f:'pr'}], code:'pr', status:'', drill:'d1', say:'Push the back-bottom center edge with your left pinky. Follow at once with your left ring finger for a half turn.' }
+    ]}
+  ];
+  const ALL_TRICKS = GROUPS.flatMap(g => g.items);
+
+  /* ===== Data: 9 drills (D1-D9) ===== */
+  const DRILLS = {
+    d1: { name:'D1 · One trick', short:'One trick', kind:'count10', variant:'U ×4',
+      opts:['U ×4','R ×4','L ×4','F ×4','D ×4',"U U'","R R'","D D'","M' ×4"],
+      moves:[{m:'U',f:'I'},{m:'U',f:'I'},{m:'U',f:'I'},{m:'U',f:'I'}],
+      instr:'Do this move four times to return the cube to start. Count your reps in 10 seconds.',
+      runReg:'Repeat for 10 seconds. Count each rep.', runSmart:'14 reps · 3.40 s left',
+      resReg:'18 reps in 10 s.', resSmart:'18 reps in 10 s. Average 138 ms per move. Evenness 91%.',
+      bigRun:'03.40', bigRes:'18 reps', best:'19 reps', avg5:'17.2', runs:7, hist:['18 reps','19 reps','17 reps','16 reps','16 reps'] },
+    d2: { name:'D2 · Trigger ×6', short:'Trigger ×6', kind:'time', variant:'Sexy move',
+      opts:['Sexy move',"Sledgehammer",'Sune','Anti-Sune'],
+      moves:[{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:"U'",f:'i'}],
+      instr:'Start from a solved cube. Do the trigger six times until the cube returns to solved.',
+      runReg:'Do six reps. Press Stop when the cube is solved.', runSmart:'Rep 4 of 6 · 3.12 s',
+      resReg:'4.68 s for six.', resSmart:"4.68 s for six. 1 pause. Slowest move: U' (235 ms).",
+      bigRun:'3.12', bigRes:'4.68 s', best:'4.52 s', avg5:'4.88 s', runs:12, hist:['4.68 s','4.52 s','4.91 s','5.04 s','5.10 s'] },
+    d3: { name:'D3 · Double flicks', short:'Double flicks', kind:'count10', variant:'Right hand (U2)',
+      opts:['Right hand (U2)',"Left hand (U2')","Alternate (U2 U2')"],
+      moves:[{m:'U2',f:'IM'},{m:"U2'",f:'im'}],
+      instr:'Flick U2 as one motion with index then middle finger. Count your reps in 10 seconds.',
+      runReg:'Flick for 10 seconds. Count each half turn.', runSmart:'16 reps · 2.80 s left',
+      resReg:'22 double flicks in 10 s.', resSmart:'22 double flicks in 10 s. Average gap between quarter turns: 64 ms.',
+      bigRun:'02.80', bigRes:'22 reps', best:'24 reps', avg5:'21.4', runs:6, hist:['22 reps','24 reps','21 reps','20 reps','20 reps'] },
+    d4: { name:'D4 · Metronome', short:'Metronome', kind:'bpm', bpm:65,
+      moves:[],
+      instr:'Make one turn on each beat from 60 BPM. Raise by 5 BPM after a clean minute. Never stop.',
+      runReg:'65 BPM · 0:42 in this minute. Press Stop if you miss a beat.',
+      runSmart:'65 BPM · 0:42 in this minute · Last turn: on beat',
+      resReg:'Held 70 BPM.', resSmart:'Held 70 BPM. 94% on beat. Average offset 28 ms (4 early, 2 late).',
+      bigRun:'65 BPM', bigRes:'70 BPM', best:'75 BPM', avg5:'68 BPM', runs:5, hist:['70 BPM','75 BPM','65 BPM','65 BPM','60 BPM'] },
+    d5: { name:'D5 · Algorithm runs', short:'Algorithm runs', kind:'time',
+      moves:[{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:"U'",f:'i'},{m:"R'",f:'W'},{m:'F',f:'I'},{m:'R2',f:'W'},{m:'↺',f:'regrip',rg:true},{m:"U'",f:'i'},{m:"R'",f:'W'},{m:"U'",f:'i'},{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:"F'",f:'T'}],
+      instr:'Run each selected algorithm five times in a row. Keep your grip steady between reps.',
+      runReg:'Do T perm five times. Press Stop when finished.', runSmart:'T perm · Rep 3 of 5 · 6.45 s',
+      resReg:'T perm: 2.14 s per algorithm (10.70 s for five).', resSmart:'T perm: 2.14 s per algorithm. 6.5 TPS. 1 hesitation.',
+      bigRun:'6.45', bigRes:'2.14 s', best:'1.98 s', avg5:'2.21 s', runs:8, hist:['2.14 s','1.98 s','2.26 s','2.30 s','2.35 s'] },
+    d6: { name:'D6 · No regrips', short:'No regrips', kind:'lsll', revealed:false,
+      moves:[{m:'U',f:'I'},{m:'R',f:'W'},{m:"U'",f:'i'},{m:"R'",f:'W'},{m:'↺',f:'regrip',rg:true},{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:'U',f:'I'},{m:'R',f:'W'},{m:'U2',f:'IM'},{m:"R'",f:'W'}],
+      instr:'Solve the last slot and the last layer from this scramble. Reveal the plan to see where regrips fall.',
+      runReg:'Solve from the last slot. Press Stop when solved.', runSmart:'Solve from the last slot · 4.18 s',
+      resReg:'5.90 s from the last slot.', resSmart:'5.90 s from the last slot. Automatic regrip check is coming later.',
+      bigRun:'4.18', bigRes:'5.90 s', best:'5.40 s', avg5:'6.05 s', runs:4, hist:['5.90 s','5.40 s','6.32 s','6.58 s'] },
+    d7: { name:'D7 · Weak hand', short:'Weak hand', kind:'time', variant:'Left sexy move',
+      opts:['Left sexy move','Left Sune','Left sledgehammer','Left Anti-Sune'],
+      moves:[{m:"L'",f:'w'},{m:"U'",f:'i'},{m:'L',f:'w'},{m:'U',f:'I'}],
+      instr:'Start from a solved cube. Do the left-hand trigger six times until the cube returns to solved.',
+      runReg:'Do six left-hand reps. Press Stop when the cube is solved.', runSmart:'Rep 3 of 6 · 3.45 s',
+      resReg:'6.12 s for six.', resSmart:"6.12 s for six. 2 pauses. Slowest move: L' (268 ms).",
+      bigRun:'3.45', bigRes:'6.12 s', best:'5.88 s', avg5:'6.31 s', runs:6, hist:['6.12 s','5.88 s','6.40 s','6.55 s','6.62 s'] },
+    d8: { name:'D8 · Speed test', short:'Speed test', kind:'count10',
+      moves:[{m:'R',f:'W'},{m:'U',f:'I'},{m:"R'",f:'W'},{m:"U'",f:'i'}],
+      instr:"Do R U R' U' as fast as you can for 10 seconds. Count each completed four-move group.",
+      runReg:"Turn R U R' U' for 10 seconds. Count each group of four.", runSmart:'48 moves · 6.4 TPS · 2.50 s left',
+      resReg:'6.4 TPS (16 groups in 10 s).', resSmart:'6.4 TPS (64 moves in 10 s). Best two-second burst: 8.5 TPS.',
+      bigRun:'02.50', bigRes:'6.4 TPS', best:'6.8 TPS', avg5:'6.2 TPS', runs:9, hist:['6.4 TPS','6.8 TPS','6.1 TPS','6.0 TPS','5.9 TPS'] },
+    d9: { name:'D9 · Slow solve', short:'Slow solve', kind:'passfail', bpm:60,
+      moves:[],
+      instr:'Do a full solve at half speed with the metronome. Keep turning on every beat with no stops.',
+      runReg:'60 BPM · 34.2 s. Press Stop when the cube is solved.', runSmart:'60 BPM · 34.2 s · Longest stop so far: 0.92 s',
+      resReg:'Pass. Solved at 60 BPM with no stops.', resSmart:'Pass at 60 BPM. Longest stop: 1.08 s.',
+      bigRun:'34.2 s', bigRes:'Pass', best:'Pass (65 BPM)', avg5:'4 / 5 pass', runs:5, hist:['Pass','Pass','Fail','Pass','Pass'] }
+  };
+
+  /* ===== State ===== */
+  const S = {
+    src:'smart',        // 'mine' | 'screen' | 'smart'
+    layout:'desktop',   // 'desktop' | 'phone'
+    phoneMs:'sec',      // 'sec' | 'play' | 'more'
+    phoneSub:'ftDrill', // 'ftTricks' | 'ftDrill' | 'ftStats'
+    view:'front',       // 'front' | 'iso' | 'back' | 'under'
+    hands:true,
+    clear:false,
+    sound:true,
+    activeTrick:'sexy',
+    trickStep:1,
+    playing:false,
+    filter:'all',
+    drill:'d2',
+    drillState:'idle',  // 'idle' | 'showing' | 'countin' | 'running' | 'result'
+    regConfirmed:true,
+    regCount:18
+  };
+
+  const stWord = s => s === 'finished' ? 'Learned' : s === 'learning' ? 'Learning' : 'Not started';
+  const nextStatus = s => s === '' ? 'learning' : s === 'learning' ? 'finished' : '';
+
+  /* ===== Render helpers ===== */
+  function tileHTML(m, idx, curIdx) {
+    const prime = !m.rg && m.m.includes("'");
+    const cls = ['ft-tile', prime ? 'prime' : '', m.rg ? 'rg' : '', idx === curIdx ? 'cur' : ''].filter(Boolean).join(' ');
+    const tip = m.rg ? 'Jump to the regrip' : `Jump to ${m.m} (${m.f})`;
+    return `<button type="button" class="${cls}" data-step="${idx}" title="${tip}"><b>${m.m}</b><span>${m.f}</span></button>`;
+  }
+
+  function renderStage() {
+    const svg = $('#stageSvg');
+    svg.classList.toggle('clear', S.clear);
+    svg.classList.toggle('no-hands', !S.hands);
+    $('#ftHandsBtn').setAttribute('aria-pressed', String(S.hands));
+    $('#ftClearBtn').setAttribute('aria-pressed', String(S.clear));
+    $$('#ftView button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+    // Subtle visual camera shift per view for placeholder cube
+    const g = $('#cubeGeom');
+    const transforms = { front:'translate(0,0)', iso:'translate(4,-4) skewY(-2)', back:'translate(0,2) scale(-1,1) translate(-540,0)', under:'translate(0,14) scale(1,0.92)' };
+    g.setAttribute('transform', transforms[S.view] || '');
+    const vNames = { front:'Front', iso:'Isometric', back:'Back', under:'Under' };
+    $('#stageCaption').textContent = `View: ${vNames[S.view]} · ${S.hands ? (S.clear ? 'See-through hands' : 'Solid gray hands') : 'Hands hidden'} · Drag to rotate`;
+
+    // Sync cube source chip & Scan or paint
+    const names = { mine:'Regular cube', screen:'Virtual cube', smart:'Smart cube' };
+    $('#svSrcName').textContent = names[S.src];
+    $('#svSrcDot').className = 'cdot ' + S.src;
+    $('#svScan').classList.toggle('hidden', S.src !== 'mine');
+    $('#everySmart').classList.toggle('hidden', S.src !== 'smart');
+
+    // Step badge subtitle
+    const d = DRILLS[S.drill], tr = ALL_TRICKS.find(x => x.id === S.activeTrick);
+    $('#svBadgeSub').textContent = S.drillState !== 'idle'
+      ? `${d.short} · ${S.drillState === 'showing' ? 'showing hands' : S.drillState === 'countin' ? 'counting in' : S.drillState}`
+      : `${tr.name} · ${tr.code}`;
+  }
+
+  function renderTricks() {
+    const learned = ALL_TRICKS.filter(t => t.status === 'finished').length;
+    $('#trickProgSub').textContent = `${learned} of ${ALL_TRICKS.length} learned`;
+    const nextUn = ALL_TRICKS.find(t => t.status !== 'finished');
+    $('#nextTrickName').textContent = nextUn ? nextUn.name : 'All 26 learned';
+    $('#nextTrickBtn').textContent = nextUn ? 'Show' : 'Open drill';
+
+    const tr = ALL_TRICKS.find(t => t.id === S.activeTrick) || ALL_TRICKS[0];
+    $('#activeTrickTitle').textContent = tr.name;
+    const stB = $('#activeTrickStatus');
+    stB.className = 'stbtn ' + tr.status;
+    stB.innerHTML = `<i></i>${stWord(tr.status)}`;
+    stB.title = `Status: ${stWord(tr.status)}. Click to change it: Not started, Learning, Learned`;
+
+    if (!tr.moves.length) {
+      $('#trickTiles').innerHTML = `<span class="small muted">${tr.id === 'td' ? 'No moves. The right thumb rests under the cube.' : 'No moves. Both hands rest in home grip.'}</span>`;
+    } else {
+      const cur = Math.min(S.trickStep, tr.moves.length - 1);
+      $('#trickTiles').innerHTML = tr.moves.map((m, i) => tileHTML(m, i, cur)).join('');
+    }
+    $('#trickGrip').textContent = tr.grip || 'Start: right home, left home. Regrips: 0.';
+    $('#trickSay').textContent = tr.say;
+    $('#ftPlay').innerHTML = (S.playing ? 'Pause' : 'Play') + '<span class="hk" aria-hidden="true">P</span>';
+    $('#ftPlay').setAttribute('aria-pressed', String(S.playing));
+
+    // Groups
+    let openedFirst = false;
+    $('#trickGroups').innerHTML = GROUPS.map(grp => {
+      const items = grp.items.filter(t => {
+        if (S.filter === 'unlearned') return t.status !== 'finished';
+        if (S.filter === 'learning') return t.status === 'learning';
+        if (S.filter === 'finished') return t.status === 'finished';
+        return true;
+      });
+      if (!items.length) return '';
+      const hasUn = items.some(t => t.status !== 'finished');
+      const open = (!openedFirst && hasUn) || items.some(t => t.id === S.activeTrick);
+      if (open && hasUn) openedFirst = true;
+      const doneN = grp.items.filter(t => t.status === 'finished').length;
+      const extra = grp.id === 'g6' ? `<div class="row" style="padding:6px 8px;border-top:1px solid var(--line)"><button type="button" class="small" data-jump-drill="d5" title="Practice your selected OLL · PLL algorithms with fingering">Algorithm runs</button><button type="button" class="small" data-jump-drill="d6" title="Practice moving from the last slot into the last layer with fewer regrips">No regrips</button></div>` : '';
+      return `<details class="ft-grp"${open ? ' open' : ''}>
+        <summary title="Open or close ${grp.name}"><span>${grp.name}</span><span class="muted small mono">${doneN}/${grp.items.length}</span></summary>
+        <div class="ft-list">${items.map(t => `<div class="ft-row${t.id === S.activeTrick ? ' active' : ''}">
+          <button type="button" class="pick" data-tid="${t.id}" title="Show ${t.name} on the cube"><span class="mv">${t.name}</span><span class="fn">${t.code}</span></button>
+          <button type="button" class="stbtn ${t.status}" data-stid="${t.id}" title="Status: ${stWord(t.status)}. Click to change it: Not started, Learning, Learned"><i></i>${stWord(t.status)}</button>
+        </div>`).join('')}${extra}</div>
+      </details>`;
+    }).join('') || '<p class="small muted">No tricks match this filter.</p>';
+  }
+
+  function renderDrill() {
+    const d = DRILLS[S.drill];
+    $('#ftDrillPick').value = S.drill;
+    $('#drillSub').textContent = d.name;
+    $('#drillInstr').textContent = d.instr;
+
+    // Options row
+    const optEl = $('#drillOpts');
+    if (d.opts) {
+      optEl.innerHTML = `<select id="drillVar" title="Pick a variant for this drill">${d.opts.map(o => `<option${o===d.variant?' selected':''}>${o}</option>`).join('')}</select>`;
+    } else if (d.kind === 'bpm' || d.kind === 'passfail') {
+      optEl.innerHTML = `<span class="small muted">${d.kind==='bpm'?'Start BPM':'Half-speed BPM'}</span>
+        <button type="button" class="small" id="bpmDown" title="Lower the tempo by 5 beats per minute">−5</button>
+        <b class="mono">${d.bpm}</b>
+        <button type="button" class="small" id="bpmUp" title="Raise the tempo by 5 beats per minute">+5</button>
+        <button type="button" class="small" id="soundBtn" aria-pressed="${S.sound}" title="Turn the metronome click sound on or off (M)">Sound: ${S.sound?'On':'Off'}<span class="hk" aria-hidden="true">M</span></button>`;
+    } else if (S.drill === 'd5') {
+      optEl.innerHTML = `<span class="small muted">Using 6 cases selected in OLL · PLL · <b>1 of 6: T perm</b></span><button type="button" class="small ghost" title="Move to the next algorithm in your OLL · PLL selection">Skip</button>`;
+    } else if (S.drill === 'd6') {
+      optEl.innerHTML = `<button type="button" class="small" id="d6New" title="Load a new scramble for this drill">New scramble</button>
+        <button type="button" class="small" id="d6Reveal" title="Show the plan with regrips marked. Press again to hide it (H)">${d.revealed?'Hide plan':'Reveal plan'}<span class="hk" aria-hidden="true">H</span></button>`;
+    } else {
+      optEl.innerHTML = `<span class="small muted mono">10 s · R U R' U'</span>`;
+    }
+
+    // Fingering tiles
+    const tilesEl = $('#drillTiles');
+    if (S.drill === 'd6' && !d.revealed) {
+      tilesEl.innerHTML = `<span class="small muted">Plan hidden. Press H or Reveal plan to see the moves and regrips.</span>`;
+    } else if (!d.moves.length) {
+      tilesEl.innerHTML = '';
+    } else {
+      const cur = S.drillState === 'showing' ? 1 : -1;
+      tilesEl.innerHTML = d.moves.map((m, i) => tileHTML(m, i, cur)).join('');
+    }
+
+    // Cube-source notice (R11, R12)
+    const noteEl = $('#drillSrcNote');
+    if (S.src === 'mine') {
+      noteEl.className = 'notice';
+      noteEl.innerHTML = `<span><b>Regular cube:</b> follow the clock and metronome, then enter or confirm your count.</span>`;
+    } else if (S.src === 'screen') {
+      noteEl.className = 'notice warn-edge';
+      noteEl.innerHTML = `<span><b>Virtual cube:</b> it shows the hands for a drill, but keys cannot train your fingers.</span>
+        <div class="row"><button type="button" class="small" data-set-src="mine" title="Switch to a regular cube to run drills">Use regular cube</button><button type="button" class="small" data-set-src="smart" title="Connect a smart cube for automatic timing">Connect smart cube</button></div>`;
+    } else {
+      noteEl.className = 'notice';
+      noteEl.innerHTML = `<span><b>Smart cube:</b> each turn is timed automatically. It grades timing, not which finger you used.</span>`;
+    }
+
+    // Sync state preview buttons
+    $$('#statePreview button').forEach(b => b.classList.toggle('on', b.dataset.st === S.drillState));
+
+    // Drill stage box + focus overlay (#svBig)
+    const box = $('#drillStageBox');
+    const thisRun = $('#drillThisRun');
+    const big = $('#svBig');
+    const isPhone = S.layout === 'phone' || window.innerWidth <= 760;
+    const isVirt = S.src === 'screen';
+    if (isVirt && (S.drillState === 'countin' || S.drillState === 'running' || S.drillState === 'result')) S.drillState = 'idle';
+
+    document.body.removeAttribute('data-svfocus');
+    big.className = 'hidden';
+    big.innerHTML = '';
+    thisRun.classList.add('hidden');
+
+    if (S.drillState === 'idle') {
+      box.innerHTML = `<div class="row">
+        <button type="button" class="primary" id="btnStart" ${isVirt?'disabled':''} title="${isVirt?'A virtual cube cannot train fingers. Switch to a regular cube or a smart cube to run a drill.':'Show the hands once, count in, and start this drill (G)'}">Start drill<span class="hk" aria-hidden="true">G</span></button>
+        <button type="button" class="${isVirt?'primary':''}" id="btnDemo" title="Watch the hands do this drill without starting the clock">Show hands</button>
+      </div>`;
+    } else if (S.drillState === 'showing') {
+      box.innerHTML = `<div class="small"><b>${reducedMotion ? 'Reduced motion is on.' : 'Watch the hands first.'}</b> ${reducedMotion ? 'Step through the moves or press Play, then press Ready.' : 'The count-in starts when the preview ends.'}</div>
+        <div class="row">
+          ${isVirt ? '' : `<button type="button" class="small primary" id="btnSkip" title="Skip the hand preview and start the count-in now (Enter)">${reducedMotion?'Ready':'Skip to count-in'}<span class="hk" aria-hidden="true">Enter</span></button>`}
+          <button type="button" class="small ghost" id="btnCancel" title="Stop this drill and discard the run (Esc)">Cancel<span class="hk" aria-hidden="true">Esc</span></button>
+        </div>`;
+    } else if (S.drillState === 'countin') {
+      box.innerHTML = `<div class="row" style="justify-content:space-between">
+        <div><span class="st-lbl">${d.kind==='bpm'||d.kind==='passfail'?'Match the beat':'Get ready'}</span><div class="mono" style="font-size:28px;font-weight:700">2</div></div>
+        <button type="button" class="small ghost" id="btnCancel" title="Stop this drill and discard the run (Esc)">Cancel<span class="hk" aria-hidden="true">Esc</span></button>
+      </div>`;
+      if (!isPhone) {
+        document.body.setAttribute('data-svfocus','1');
+        big.className = '';
+        big.innerHTML = `<div class="svglass svcard svinsp"><span class="sveb">${d.kind==='bpm'||d.kind==='passfail'?'Match the beat':'Get ready'}</span><div class="big-num mono">2</div><span class="small muted">${d.short}</span></div>`;
+      }
+    } else if (S.drillState === 'running') {
+      const beats = (d.kind === 'bpm' || d.kind === 'passfail')
+        ? `<div class="ft-beats" aria-label="Metronome beats"><i class="ft-beat on"></i><i class="ft-beat on"></i><i class="ft-beat"></i><i class="ft-beat"></i></div>` : '';
+      const line = S.src === 'smart' ? d.runSmart : d.runReg;
+      box.innerHTML = `${isPhone ? `<div class="ph-live-banner"><b class="mono" style="font-size:22px">${d.bigRun}</b>${beats}</div>` : ''}
+        <div class="row" style="justify-content:space-between"><span class="small">${line}</span>${!isPhone ? beats : ''}</div>
+        <div class="row">
+          <button type="button" class="primary" id="btnStop" title="Stop the drill and record your result (Space)">Stop<span class="hk" aria-hidden="true">Space</span></button>
+          <button type="button" class="small ghost" id="btnCancel" title="Stop this drill and discard the run (Esc)">Cancel<span class="hk" aria-hidden="true">Esc</span></button>
+        </div>`;
+      if (!isPhone) {
+        document.body.setAttribute('data-svfocus','1');
+        big.className = 'svsolve';
+        big.innerHTML = `<div class="svclock"><div class="svtime">${d.bigRun}</div><div class="muted">${line}</div></div>`;
+      }
+    } else if (S.drillState === 'result') {
+      box.innerHTML = `<div class="row">
+        <button type="button" class="primary" id="btnAgain" title="Run this drill again (G)">Again<span class="hk" aria-hidden="true">G</span></button>
+        <button type="button" class="small" id="btnNextFromRes" title="Switch to the next drill (N)">Next drill<span class="hk" aria-hidden="true">N</span></button>
+      </div>`;
+      thisRun.classList.remove('hidden');
+      if (S.src === 'mine' && (d.kind === 'count10' || d.kind === 'passfail') && !S.regConfirmed) {
+        thisRun.innerHTML = d.kind === 'passfail'
+          ? `<span class="st-lbl">This run</span><p class="small">Did you finish the solve with no stops?</p><div class="row"><button type="button" class="small primary" id="btnSaveReg" title="Save as Pass">Pass · no stops</button><button type="button" class="small" id="btnSaveRegFail" title="Save as Fail">Fail · I stopped</button></div>`
+          : `<span class="st-lbl">This run</span><p class="small">How many clean reps did you finish?</p><div class="row"><input type="number" id="regCountIn" value="${S.regCount}" min="0" style="width:74px" title="Enter how many reps you finished"><button type="button" class="small primary" id="btnSaveReg" title="Save this count to your drill history (Enter)">Save result<span class="hk" aria-hidden="true">Enter</span></button></div>`;
+      } else {
+        thisRun.innerHTML = `<div class="row" style="justify-content:space-between"><span class="st-lbl">This run</span><span class="svpill good">New best</span></div>
+          <div class="mono" style="font-size:24px;font-weight:700">${d.bigRes}</div>
+          <p class="small">${S.src === 'smart' ? d.resSmart : d.resReg}</p>
+          ${S.src === 'smart' ? '<p class="small muted" style="font-size:12px">Your smart cube grades timing only. Check your finger choice yourself.</p>' : ''}`;
+        if (!isPhone) {
+          big.className = 'svsolved';
+          big.innerHTML = `<div class="svglass svcard svwin">
+            <div class="svwin-h">${d.short}</div>
+            <div class="svwin-t">${d.bigRes}</div>
+            <span class="svpill good">New best</span>
+            <p class="small muted" style="max-width:34ch">${S.src === 'smart' ? d.resSmart : d.resReg}</p>
+            <div class="row"><button type="button" class="small primary" id="bigAgain" title="Run this drill again (G)">Again<span class="hk" aria-hidden="true">G</span></button><button type="button" class="small" id="bigClose" title="Close this result card (Esc)">Close<span class="hk" aria-hidden="true">Esc</span></button></div>
+          </div>`;
+        }
+      }
+    }
+
+    // Last results beside it (R9, R13)
+    $('#drillStats').innerHTML = `<div title="Your best result for this drill">best<b class="good-val">${d.best}</b></div>
+      <div title="The average of your last five results for this drill">last 5<b>${d.avg5}</b></div>
+      <div title="How many runs you saved for this drill">runs<b>${d.runs}</b></div>`;
+    $('#drillTimes').innerHTML = d.hist.map((v, i) => `<span class="${i===1?'best':''}" title="Saved result: ${v}">${v}</span>`).join('');
+  }
+
+  function renderTurning() {
+    const body = $('#turnBody');
+    if (S.src === 'screen') {
+      $('#turnSub').textContent = 'Needs smart cube';
+      body.innerHTML = `<p class="small muted">Your turning shows speed, evenness, pauses, and your slowest trick from a smart cube. Connect a smart cube to see your numbers.</p>
+        <div class="row"><button type="button" class="small primary" data-set-src="smart" title="Look for your smart cube and connect it">Connect a smart cube</button></div>`;
+      return;
+    }
+    $('#turnSub').textContent = S.src === 'smart' ? 'Last 20 runs' : 'Saved history';
+    const banner = S.src === 'mine'
+      ? `<p class="small muted">Saved from 20 earlier smart cube runs. Connect a smart cube to add new runs.</p>`
+      : `<p class="small muted">From your last 20 smart cube runs. Timing only, not finger choice.</p>`;
+    body.innerHTML = `${banner}
+      <div class="turn-grid">
+        <div class="turn-card" title="Your average turns per second across timed smart cube drills">
+          <span class="st-lbl">Turns per second</span><span class="v">6.2</span><span class="s">Best 2 s burst: 8.5 TPS</span>
+        </div>
+        <div class="turn-card" title="How steady your gaps between turns are. 100% means every turn takes the same time.">
+          <span class="st-lbl">Evenness</span><span class="v">87%</span><span class="s">Steadier turns mean fewer lockups.</span>
+        </div>
+        <div class="turn-card" title="Average stops longer than 0.35 seconds inside triggers and algorithms">
+          <span class="st-lbl">Pauses</span><span class="v">1.2 / run</span><span class="s">Longest recent stop: 0.62 s</span>
+        </div>
+        <div class="turn-card" title="The move with the highest average turn time in your smart cube drills">
+          <span class="st-lbl">Slowest trick</span><span class="v">D' · 240 ms</span>
+          <div style="margin-top:2px"><button type="button" class="small" id="drillSlowest" title="Open One trick set to D'">Drill this</button></div>
+        </div>
+      </div>
+      <details class="ft-grp">
+        <summary title="Open or close average turn time for each move"><span>Average time by move</span><span class="muted small">ms</span></summary>
+        <div style="padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+          <div class="mbar-row"><span>U</span><div class="mbar-track"><div class="mbar-fill fast" style="width:46%"></div></div><span>110 ms</span></div>
+          <div class="mbar-row"><span>R</span><div class="mbar-track"><div class="mbar-fill" style="width:55%"></div></div><span>132 ms</span></div>
+          <div class="mbar-row"><span>U'</span><div class="mbar-track"><div class="mbar-fill" style="width:62%"></div></div><span>148 ms</span></div>
+          <div class="mbar-row"><span>F</span><div class="mbar-track"><div class="mbar-fill" style="width:76%"></div></div><span>182 ms</span></div>
+          <div class="mbar-row"><span>D'</span><div class="mbar-track"><div class="mbar-fill slow" style="width:100%"></div></div><span>240 ms</span></div>
+        </div>
+      </details>`;
+  }
+
+  function renderPhoneVisibility() {
+    const phone = S.layout === 'phone' || window.innerWidth <= 760;
+    document.body.classList.toggle('phone-preview', S.layout === 'phone');
+    $('#ftPhoneSeg').classList.toggle('hidden', !phone || S.phoneMs !== 'sec');
+    $$('#phSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ms === S.phoneMs)));
+    $$('#ftPhoneSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === S.phoneSub)));
+
+    const sheets = ['ftTricks','ftDrill','ftStats'];
+    sheets.forEach(id => {
+      const el = $('#' + id);
+      if (!phone) el.classList.remove('hidden');
+      else el.classList.toggle('hidden', !(S.phoneMs === 'sec' && S.phoneSub === id));
+    });
+    $$('[data-every]').forEach(el => {
+      const kind = el.dataset.every;
+      if (!phone) {
+        if (el.id === 'everySmart') el.classList.toggle('hidden', S.src !== 'smart');
+        else el.classList.remove('hidden');
+      } else {
+        const show = S.phoneMs === kind && (el.id !== 'everySmart' || S.src === 'smart');
+        el.classList.toggle('hidden', !show);
+      }
+    });
+  }
+
+  function renderAll() {
+    renderStage();
+    renderTricks();
+    renderDrill();
+    renderTurning();
+    renderPhoneVisibility();
+  }
+
+  /* ===== Wiring ===== */
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme;
+    const isDark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+  };
+  $('#helpBtn').onclick = () => $('#keysPop').classList.toggle('hidden');
+  $('#keysClose').onclick = () => $('#keysPop').classList.add('hidden');
+
+  $('#srcToggle').onclick = e => {
+    const b = e.target.closest('button[data-src]'); if (!b) return;
+    S.src = b.dataset.src;
+    $$('#srcToggle button').forEach(x => x.classList.toggle('on', x === b));
+    S.regConfirmed = S.src !== 'mine';
+    renderAll();
+  };
+  $('#svSrcBtn').onclick = () => {
+    const order = ['mine','screen','smart'];
+    S.src = order[(order.indexOf(S.src) + 1) % 3];
+    $$('#srcToggle button').forEach(x => x.classList.toggle('on', x.dataset.src === S.src));
+    renderAll();
+  };
+  $('#layoutToggle').onclick = e => {
+    const b = e.target.closest('button[data-lay]'); if (!b) return;
+    S.layout = b.dataset.lay;
+    $$('#layoutToggle button').forEach(x => x.classList.toggle('on', x === b));
+    renderAll();
+  };
+
+  $('#ftHandsBtn').onclick = () => { S.hands = !S.hands; renderStage(); };
+  $('#ftClearBtn').onclick = () => { S.clear = !S.clear; renderStage(); };
+  $('#ftView').onclick = e => {
+    const b = e.target.closest('button[data-view]'); if (!b) return;
+    S.view = b.dataset.view; renderStage();
+  };
+
+  // Sheet fold/unfold
+  $$('.svsheet .svtitle').forEach(btn => btn.onclick = () => btn.closest('.svsheet').classList.toggle('folded'));
+  $('#svReset').onclick = () => $$('#ftTricks,#ftDrill,#ftStats').forEach(s => s.classList.remove('folded'));
+
+  // Phone switches
+  $('#phSeg').onclick = e => { const b = e.target.closest('button[data-ms]'); if (!b) return; S.phoneMs = b.dataset.ms; renderPhoneVisibility(); };
+  $('#ftPhoneSeg').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; S.phoneSub = b.dataset.p; renderPhoneVisibility(); };
+
+  // Tricks interactions
+  $('#trickFilter').onclick = e => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    S.filter = b.dataset.f;
+    $$('#trickFilter button').forEach(x => x.classList.toggle('on', x === b));
+    renderTricks();
+  };
+  $('#trickGroups').onclick = e => {
+    const st = e.target.closest('button[data-stid]');
+    if (st) { const t = ALL_TRICKS.find(x => x.id === st.dataset.stid); t.status = nextStatus(t.status); renderTricks(); return; }
+    const pk = e.target.closest('button[data-tid]');
+    if (pk) { S.activeTrick = pk.dataset.tid; S.trickStep = 0; S.playing = false; renderAll(); return; }
+    const jd = e.target.closest('button[data-jump-drill]');
+    if (jd) { S.drill = jd.dataset.jumpDrill; S.drillState = 'idle'; S.phoneSub = 'ftDrill'; renderAll(); }
+  };
+  $('#activeTrickStatus').onclick = () => {
+    const t = ALL_TRICKS.find(x => x.id === S.activeTrick);
+    t.status = nextStatus(t.status); renderTricks();
+  };
+  $('#nextTrickBtn').onclick = () => {
+    const nextUn = ALL_TRICKS.find(t => t.status !== 'finished');
+    if (nextUn) { S.activeTrick = nextUn.id; S.trickStep = 0; renderAll(); }
+    else { S.drill = 'd5'; S.phoneSub = 'ftDrill'; renderAll(); }
+  };
+  $('#ftPrev').onclick = () => { S.trickStep = Math.max(0, S.trickStep - 1); S.playing = false; renderTricks(); };
+  $('#ftNext').onclick = () => {
+    const t = ALL_TRICKS.find(x => x.id === S.activeTrick);
+    S.trickStep = Math.min(Math.max(0, t.moves.length - 1), S.trickStep + 1); S.playing = false; renderTricks();
+  };
+  $('#ftPlay').onclick = () => { S.playing = !S.playing; renderTricks(); };
+  $('#trickTiles').onclick = e => {
+    const b = e.target.closest('button[data-step]'); if (!b) return;
+    S.trickStep = +b.dataset.step; S.playing = false; renderTricks();
+  };
+  $('#ftDrillThis').onclick = () => {
+    const t = ALL_TRICKS.find(x => x.id === S.activeTrick);
+    S.drill = t.drill || 'd1'; S.drillState = 'idle'; S.phoneSub = 'ftDrill'; renderAll();
+  };
+
+  // Check any algorithm (R10)
+  const FING_MAP = { R:'W', "R'":'W', R2:'W', L:'w', "L'":'w', L2:'w', U:'I', "U'":'i', U2:'IM', "U2'":'im', F:'I', "F'":'T', D:'r', "D'":'R', M:'r', "M'":'r', M2:'pr' };
+  $('#ftAlgForm').onsubmit = e => {
+    e.preventDefault();
+    const raw = $('#ftAlg').value.trim().split(/\s+/).filter(Boolean);
+    if (!raw.length) { $('#ftAlgErr').textContent = 'Type at least one move.'; return; }
+    const bad = raw.filter(m => !/^[URFDLBM](2'?|')?$/.test(m));
+    if (bad.length) { $('#ftAlgErr').textContent = `Not a move: ${bad.join(' ')}. Use U, D, R, L, F, B, or M with ' or 2.`; return; }
+    $('#ftAlgErr').textContent = '';
+    const customMoves = [];
+    raw.forEach((m, i) => {
+      if (i > 0 && raw[i-1] === 'R2' && m === "U'") customMoves.push({ m:'↺', f:'regrip', rg:true });
+      customMoves.push({ m, f: FING_MAP[m] || '·' });
+    });
+    $('#activeTrickTitle').textContent = 'Custom algorithm';
+    $('#trickTiles').innerHTML = customMoves.map((m, i) => tileHTML(m, i, 0)).join('');
+    const rgN = customMoves.filter(x => x.rg).length;
+    $('#trickGrip').textContent = `Start: right thumb on bottom, left home. Regrips: ${rgN}.`;
+    $('#trickSay').textContent = 'Click any move tile to inspect the finger and hand position.';
+  };
+
+  // Drill controls
+  const drillIds = Object.keys(DRILLS);
+  $('#ftDrillPick').onchange = e => { S.drill = e.target.value; S.drillState = 'idle'; renderAll(); };
+  $('#ftNextDrill').onclick = () => {
+    S.drill = drillIds[(drillIds.indexOf(S.drill) + 1) % drillIds.length];
+    S.drillState = 'idle'; renderAll();
+  };
+  $('#statePreview').onclick = e => {
+    const b = e.target.closest('button[data-st]'); if (!b) return;
+    S.drillState = b.dataset.st;
+    S.regConfirmed = S.src !== 'mine';
+    renderAll();
+  };
+
+  document.addEventListener('click', e => {
+    const sw = e.target.closest('button[data-set-src]');
+    if (sw) {
+      S.src = sw.dataset.setSrc;
+      $$('#srcToggle button').forEach(x => x.classList.toggle('on', x.dataset.src === S.src));
+      renderAll(); return;
+    }
+    if (e.target.closest('#btnStart,#btnAgain,#bigAgain')) { S.drillState = 'showing'; renderAll(); return; }
+    if (e.target.closest('#btnDemo')) { S.drillState = 'showing'; renderAll(); return; }
+    if (e.target.closest('#btnSkip')) { S.drillState = 'countin'; renderAll(); return; }
+    if (e.target.closest('#btnCancel,#bigClose')) { S.drillState = 'idle'; renderAll(); return; }
+    if (e.target.closest('#btnStop')) { S.drillState = 'result'; S.regConfirmed = S.src !== 'mine'; renderAll(); return; }
+    if (e.target.closest('#btnSaveReg,#btnSaveRegFail')) { S.regConfirmed = true; renderAll(); return; }
+    if (e.target.closest('#btnNextFromRes')) { $('#ftNextDrill').click(); return; }
+    if (e.target.closest('#d6Reveal')) { DRILLS.d6.revealed = !DRILLS.d6.revealed; renderDrill(); return; }
+    if (e.target.closest('#bpmDown')) { DRILLS[S.drill].bpm = Math.max(40, DRILLS[S.drill].bpm - 5); renderDrill(); return; }
+    if (e.target.closest('#bpmUp')) { DRILLS[S.drill].bpm = Math.min(240, DRILLS[S.drill].bpm + 5); renderDrill(); return; }
+    if (e.target.closest('#soundBtn')) { S.sound = !S.sound; renderDrill(); return; }
+    if (e.target.closest('#drillSlowest')) { S.drill = 'd1'; S.drillState = 'idle'; S.phoneSub = 'ftDrill'; renderAll(); return; }
+  });
+
+  // Keyboard shortcuts (R16)
+  document.addEventListener('keydown', e => {
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'Escape') { $('#keysPop').classList.add('hidden'); S.drillState = 'idle'; renderAll(); return; }
+    if (e.key === '?') { $('#keysPop').classList.toggle('hidden'); return; }
+    if (e.key === 'v' || e.key === 'V') { const vs = ['front','iso','back','under']; S.view = vs[(vs.indexOf(S.view)+1)%4]; renderStage(); }
+    if (e.key === 't' || e.key === 'T') { S.clear = !S.clear; renderStage(); }
+    if (e.key === 'g' || e.key === 'G') { if (S.src !== 'screen') { S.drillState = 'showing'; renderAll(); } }
+    if (e.key === 'm' || e.key === 'M') { S.sound = !S.sound; renderDrill(); }
+    if (e.key === 'n' || e.key === 'N') { $('#ftNextDrill').click(); }
+    if (e.key === 'h' || e.key === 'H') { if (S.drill === 'd6') { DRILLS.d6.revealed = !DRILLS.d6.revealed; renderDrill(); } }
+    if (e.key === 'p' || e.key === 'P') { $('#ftPlay').click(); }
+    if (e.key === 'ArrowLeft') { $('#ftPrev').click(); }
+    if (e.key === 'ArrowRight') { $('#ftNext').click(); }
+    if (e.code === 'Space' && S.drillState === 'running') { e.preventDefault(); S.drillState = 'result'; S.regConfirmed = S.src !== 'mine'; renderAll(); }
+    if (e.key === 'Enter' && S.drillState === 'showing' && S.src !== 'screen') { S.drillState = 'countin'; renderAll(); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

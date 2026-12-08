@@ -58,6 +58,8 @@
       <span class="f2lstyle" id="f2lStyle" role="group" aria-label="F2L Trainer style" hidden></span>
       <button class="animbtn crosstrainbtn lltrainbtn" id="llTrainBtn" aria-pressed="false" title="OLL · PLL Trainer: gray every piece but the last layer's, as you turn the cube. Its chips pick the set to drill: two-look OLL, two-look PLL or the full PLL"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1"/><path d="M9.3 4v6M14.7 4v6"/><path d="M4 14h16M4 18h16" stroke-dasharray="2 2.4"/></svg>OLL · PLL Trainer</button>
       <span class="f2lstyle" id="llStyle" role="group" aria-label="OLL · PLL Trainer set" hidden></span>
+      <button class="animbtn crosstrainbtn fthandsbtn" id="ftHandsBtn" aria-pressed="true" title="Show two gloved hands on the cube, and the stickers they touch. Press to hide them"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 7a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-3 0-4.6-1.7-6.2-4.6l-1.4-2.8a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/></svg>Hands</button>
+      <span class="f2lt-box" id="ftTrainer"><span class="f2lt-lab">View</span><span class="f2lstyle" id="ftView" role="group" aria-label="The view of the hands"><button type="button" data-view="front" aria-pressed="false" title="Look at the cube from the front (V goes to the next view)">Front</button><button type="button" data-view="above" aria-pressed="false" title="Look down at the cube, as you see it in your hands (V goes to the next view)">Above</button><button type="button" data-view="iso" aria-pressed="false" title="Look at the cube from above and to the right (V goes to the next view)">Isometric</button><button type="button" data-view="back" aria-pressed="false" title="Look at the back of the cube, where the fingers push (V goes to the next view)">Back</button><button type="button" data-view="under" aria-pressed="false" title="Look under the cube: the bottom layer and the middle slice (V goes to the next view)">Under</button></span><span class="f2lstyle" id="ftClearGrp"><button type="button" id="ftClearBtn" aria-pressed="false" title="Show the cube through the hands in front of it (T)">See-through<span class="hk" aria-hidden="true">T</span></button></span></span>
       <button class="savebtn" id="saveImgBtn" title="Save the cube picture as an image file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>Save image</button>
       <button class="animbtn fullbtn" id="fullBtn" aria-pressed="false" title="Fill the screen with the cube. Press again, or Esc, to leave (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Fullscreen<span class="hk" aria-hidden="true">F</span></button>
       <div class="draghint" id="dragHint" aria-hidden="true"><svg viewBox="0 0 24 16"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M3 12l-1.6-3.2M3 12l3.3-1.3"/><path d="M21 12l1.6-3.2M21 12l-3.3-1.3"/></svg><span>Drag to rotate</span></div>
@@ -164,8 +166,9 @@
     <button data-tab="cross" data-sec="cross" class="on" title="Train the cross: short scrambles and the best plans"><span class="k">1</span><i class="sec-sq"></i>Cross</button>
     <button data-tab="f2l" data-sec="f2l" title="Train the first two layers, one pair at a time"><span class="k">2</span><i class="sec-sq"></i>F2L</button>
     <button data-tab="ll" data-sec="ll" title="Train the last layer: the two-look OLL and PLL cases"><span class="k">3</span><i class="sec-sq"></i>OLL · PLL</button>
-    <button data-tab="lab" data-sec="lab" title="Take an algorithm apart: what each move does, commutators, conjugates"><span class="k">4</span><i class="sec-sq"></i>Lab</button>
-    <button data-tab="ref" data-sec="ref" title="Every case with its picture and algorithm"><span class="k">5</span><i class="sec-sq"></i>Reference</button>
+    <button data-tab="fingers" data-sec="fingers" title="Learn finger tricks and run turning drills"><span class="k">4</span><i class="sec-sq"></i>Fingers</button>
+    <button data-tab="lab" data-sec="lab" title="Take an algorithm apart: what each move does, commutators, conjugates"><span class="k">5</span><i class="sec-sq"></i>Lab</button>
+    <button data-tab="ref" data-sec="ref" title="Every case with its picture and algorithm"><span class="k">6</span><i class="sec-sq"></i>Reference</button>
   </nav>
   <nav class="rail" id="brail">
     <button data-tab="learn" data-sec="learn" title="The lessons, one per step"><span class="k">1</span><i class="sec-sq"></i>Learn</button>
@@ -262,6 +265,47 @@
         <div id="llCurrent" class="llcase"><p class="muted">Press Next case to start. The cube shows the case. Your scramble is kept: Overlay off brings it back.</p></div>
         <div class="row" style="justify-content:space-between;margin-top:12px"><h3>Cases</h3><span class="legend"><span><i class="unlearned"></i>Not started</span><span><i style="background:var(--sticker-Y)"></i>Learning</span><span><i style="background:var(--sticker-G)"></i>Learned</span></span><span><button class="small ghost" id="llSelAll" title="Train every case">Select all</button><button class="small ghost" id="llSelNone" title="Train no case">None</button><button class="small ghost" id="llSelUnlearned" title="Train the cases not yet Learned">Not learned</button></span></div>
         <div id="llGroups"></div>
+      </div>
+    </section>
+    <!-- FINGERS (js/fingers.js) -->
+    <section class="tab" id="tab-fingers" data-sec="fingers">
+      <div class="ft-seg mobile-only" id="ftPhoneSeg" role="group" aria-label="Fingers"><button type="button" data-ftsheet="tricks" aria-pressed="true" title="Show the tricks and the hands' moves">Tricks</button><button type="button" data-ftsheet="drill" aria-pressed="false" title="Show the turning drills">Drill</button></div>
+      <div class="panel" id="ftTricks">
+        <div class="row" style="justify-content:space-between"><h2>Tricks</h2><span class="muted small" id="ftCount" title="How many tricks you marked as Learned"></span></div>
+        <p class="muted desktop-only">A finger trick turns a layer with one finger or the wrist, so the hands keep their grip. Pick a trick: the hands on the cube show it. Then do it on your cube, slowly.</p>
+        <div class="notice ft-nextup" id="ftNextUp"></div>
+        <div class="ft-now" id="ftNow">
+          <div class="row" style="justify-content:space-between"><h3 id="ftName"></h3><span id="ftStatus"></span></div>
+          <div class="ft-moves" id="ftMoves"></div>
+          <p class="muted small" id="ftGrip"></p>
+          <p class="ft-say" id="ftSay" aria-live="polite"></p>
+          <div class="row"><button type="button" class="small" id="ftPrev" title="Step one move back (←)">‹ Back</button><button type="button" class="primary small" id="ftPlay" aria-pressed="false" title="Play the hands through these moves, again and again (P)">Play<span class="hk" aria-hidden="true">P</span></button><button type="button" class="small" id="ftNext" title="Step one move forward (→)">Next ›</button>
+            <label class="small" title="Choose how fast the hands turn each move">Speed <select id="ftSpeed"><option value="0.5">Slow (0.5×)</option><option value="1" selected>Normal (1×)</option><option value="2">Fast (2×)</option></select></label>
+            <button type="button" class="small" id="ftDrillThis" title="Open the drill that practices this trick">Drill this</button></div>
+          <p class="muted small ft-legend">W wrist · I index · M middle · R ring · P pinky · T thumb. Capitals: the right hand. Small letters: the left hand. ↺: a regrip.</p>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:12px"><h3>Learn in this order</h3><span class="legend"><span><i class="unlearned"></i>Not started</span><span><i style="background:var(--sticker-Y)"></i>Learning</span><span><i style="background:var(--sticker-G)"></i>Learned</span></span></div>
+        <div id="ftList"></div>
+        <h3 style="margin-top:14px">Check any algorithm</h3>
+        <form class="row" id="ftAlgForm"><input id="ftAlg" class="mono" style="flex:1;min-width:180px" placeholder="Type moves, for example R U R' U'" title="Type any moves to see their fingering and regrips" autocomplete="off" spellcheck="false"><select id="ftAlgPick" title="Pick an OLL or PLL algorithm"><option value="">Pick…</option></select><button class="primary" id="ftAlgGo" title="Show the fingering, the regrips and the hands for these moves">Show hands</button></form>
+        <p class="ft-err small" id="ftErr" role="status"></p>
+      </div>
+      <div class="panel" id="ftDrill">
+        <h2>Drill</h2>
+        <div class="row"><select id="ftDrillPick" title="Pick a finger drill to run"></select><select id="ftVariant" title="Pick what this drill repeats"></select>
+          <span class="row ft-bpm" id="ftBpmRow" hidden><button type="button" class="small" id="ftBpmDown" title="Lower the tempo by 5 beats per minute">−5</button><b class="mono" id="ftBpm">60</b><span class="muted small">BPM</span><button type="button" class="small" id="ftBpmUp" title="Raise the tempo by 5 beats per minute">+5</button><button type="button" class="small" id="ftSound" aria-pressed="true" title="Turn the click of the metronome on or off (M)">Sound<span class="hk" aria-hidden="true">M</span></button></span>
+          <button type="button" class="small" id="ftNextDrill" title="Go to the next drill (N)">Next drill<span class="hk" aria-hidden="true">N</span></button></div>
+        <p id="ftDrillSay"></p>
+        <div class="ft-moves" id="ftDrillMoves"></div>
+        <p class="notice ft-src" id="ftSrcNote"></p>
+        <div class="ft-run" id="ftRun" data-state="idle">
+          <div class="ft-clock mono" id="ftClock"></div><div class="ft-beats" id="ftBeats" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+          <p class="ft-runsay" id="ftRunSay" aria-live="polite"></p>
+          <div class="row" id="ftCountRow" hidden><label title="Type the number you counted">Your count <input type="number" id="ftReps" min="0" max="400" step="1" inputmode="numeric" style="width:84px"></label><button type="button" class="primary" id="ftSave" title="Save this result to your drill history (Enter)">Save result<span class="hk" aria-hidden="true">Enter</span></button></div>
+          <div class="row"><button type="button" class="primary" id="ftStart" title="Show the hands once, count in, and start this drill (G)">Start drill<span class="hk" aria-hidden="true">G</span></button><button type="button" id="ftDemo" title="Watch the hands do this drill. The clock does not start">Show hands</button><button type="button" class="primary" id="ftSkip" hidden title="Stop the hands and start the count now (Enter)">Skip to the count<span class="hk" aria-hidden="true">Enter</span></button><button type="button" class="primary" id="ftStop" hidden title="Stop the drill and keep the result (Space)">Stop<span class="hk" aria-hidden="true">Space</span></button><button type="button" id="ftCancel" hidden title="Stop this drill and keep no result (Esc)">Cancel<span class="hk" aria-hidden="true">Esc</span></button><button type="button" id="ftDiscard" hidden title="Delete this result from your drill history">Discard</button></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:12px"><h3>Last results</h3><button type="button" class="small ghost" id="ftClearRuns" title="Delete all saved results of this drill">Clear</button></div>
+        <div id="ftResults"></div>
       </div>
     </section>
     <!-- LAB -->
@@ -375,6 +419,9 @@
 <script src="js/f2ltrain.js"></script>
 <script src="js/lltrain.js"></script>
 <script src="js/trainwin.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/fingering.js"></script>
+<script src="js/fingers.js"></script>
 <script src="js/start.js"></script>
 <script src="js/start-app.js"></script>
 <script src="js/levelmenu.js"></script>

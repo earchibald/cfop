@@ -68,6 +68,7 @@ function showCubeMoved(from,move,cube,fade){
   mainBump(null,{quiet:true});displayedCube=cube;fadeSet=fade||null;
   if(!animOn()||view.mode!=='3d'||reducedMotion()||typeof requestAnimationFrame!=='function'){stopAnim();drawMain();return;}
   stopAnim();const half=move.endsWith('2');let dur=half?420:300;if(auto.on)dur=Math.min(dur,autoMs()*0.7);if(anim.quick)dur=Math.min(dur,anim.quick);
+  if(typeof ftAnimMs==='function'){const d=ftAnimMs();if(d)dur=d;} // with the hands on, a move takes the time its finger trick takes
   anim.from=from;anim.move=move;anim.t=0;const t0=performance.now();
   const step=()=>{const x=Math.min(1,(performance.now()-t0)/dur);anim.t=x<1?0.5-0.5*Math.cos(Math.PI*x):1; // ease in and out
     if(x>=1){anim.raf=0;anim.move=null;drawMain();return;}
@@ -119,12 +120,14 @@ function view3D(){const c=VIEW_CAMS[view.cam];return viewMirrors()?{yaw:view.yaw
 // Cross Trainer and F2L Trainer (js/crosstrain.js) dim all but the cross edges, or the F2L pieces, of the stickers drawn, to one level; Find the
 // edges puts a class on each sticker, so a click names it.
 function drawMain(){
-  const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
-  const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=typeof crossFindCls==='function'?crossFindCls():null;
+  const fw=view.mode!=='net'&&typeof ftWanted==='function'&&ftWanted(); // the hands of the Fingers tab (js/fingers.js): the picture stays square to the hold
+  const f=displayedCube.toFacelets();const svg=$('#cube');const H=typeof playerHoldView==='function'?playerHoldView(displayedCube):null,T=!fw&&typeof liveTiltRot==='function'?liveTiltRot(displayedCube):null,v={...view3D(),...(T?{rot:T}:H?{rot:H.rot}:{})};
+  const hs=fw?ftScene(v):null,box=hs?hs.box:'0 0 400 360',wrap=s=>hs?`<defs>${hs.defs}</defs><g class="hback">${hs.back}</g>${s}${hs.mid||''}<g class="hfront">${hs.front}</g>`:s;
+  const ct=g=>typeof trainFade==='function'?trainFade(g):null,cls=(hs&&hs.cls)||(typeof crossFindCls==='function'?crossFindCls():null);
   const fd=(g,base=fadeSet)=>{const t=ct(g);return t?{fade:t,dim:crossTrainDim()}:{fade:base};};
   if(view.mode==='net'){svg.setAttribute('viewBox','0 0 400 300');const g=H?applyAlg(displayedCube,H.moves).toFacelets():f;svg.innerHTML=renderNet(g,fd(g,H?null:fadeSet));}
-  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox','0 0 400 360');const g=anim.from.toFacelets();svg.innerHTML=renderCube3D(g,{...v,...fd(g),move:anim.move,t:Math.max(anim.t,0.01)});}
-  else{svg.setAttribute('viewBox','0 0 400 360');svg.innerHTML=renderCube3D(f,{...v,...fd(f),lift:mainLift,cls});}
+  else if(anim.move&&anim.t<1){svg.setAttribute('viewBox',box);const g=anim.from.toFacelets();svg.innerHTML=wrap(renderCube3D(g,{...v,...fd(g),move:anim.move,t:hs&&hs.t!=null?hs.t:Math.max(anim.t,0.01),cls:hs?hs.cls:null}));}
+  else{svg.setAttribute('viewBox',box);svg.innerHTML=wrap(renderCube3D(f,{...v,...fd(f),lift:mainLift,cls}));}
   drawDragHint();
 }
 // The mark: the solved cube in the player view, half way through R. The same code draws
@@ -440,9 +443,10 @@ function timerRelease(){
 document.addEventListener('keydown',e=>{const el=document.activeElement,tag=el?el.tagName:'';
   if(tag==='TEXTAREA'||tag==='SELECT'||(tag==='INPUT'&&!/^(range|checkbox|radio|button)$/.test(el.type)))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(timerHidden())toggleAuto();else timerPress();return;}
+  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(typeof ftSpace==='function'&&ftSpace())return;if(timerHidden())toggleAuto();else timerPress();return;}
   if(timer.state==='running')return;
   if(typeof f2lGuideKey==='function'&&f2lGuideKey(e))return; // the F2L guide: the arrows make and cover moves
+  if(typeof ftKey==='function'&&ftKey(e))return; // the Fingers tab: P plays the hands, V the views, T, G, M, Enter, Esc
   if(e.key>='1'&&e.key<='9'){const b=railButtons()[+e.key-1];if(b)b.click();}
   const jump=e.shiftKey?5:1;
   if(e.key==='ArrowLeft'){e.preventDefault();seqGo(seqState.idx-jump);}if(e.key==='ArrowRight'){e.preventDefault();seqGo(seqState.idx+jump);}
@@ -498,7 +502,7 @@ function puzzleCube(){return new Cube();}
 function applyMethodData(){const i=methodInfo();document.body.dataset.method=method;document.body.dataset.kind=i.kind;document.body.dataset.puzzle=i.puzzle;setDrawN(puzzleN());}
 applyMethodData();
 let curTab='cross';
-const TAB_SCOPE={solve:'solve',cross:'cross',f2l:'f2l',ll:'ll',lab:'solve',ref:'solve',learn:'solve',bsolve:'solve',practice:'solve',progress:'solve',cheat:'solve'};
+const TAB_SCOPE={solve:'solve',cross:'cross',f2l:'f2l',ll:'ll',fingers:'solve',lab:'solve',ref:'solve',learn:'solve',bsolve:'solve',practice:'solve',progress:'solve',cheat:'solve'};
 const BEGINNER_TABS=['learn','bsolve','practice','progress','cheat'];
 // One list for full solves (1.63): Cross, Lab and Reference time into 'solve'. With Full solve
 // off (cw:timeFull, the box by the timer) the Cross tab times the cross alone, into 'cross'. F2L and
@@ -514,7 +518,7 @@ $$('nav.rail button').forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;$$('nav.rai
 // A saved tab that is gone (CFOP's Scramble tab, before 1.63; the Smart cube tab, before 1.64) opens the method's home tab.
 function goTab(name){const b=$(`nav.rail button[data-tab="${name}"]`)||$(`nav.rail button[data-tab="${homeTab()}"]`);if(b)b.click();}
 function onEnterTab(t){if(!seqState.drill)showForTab();else if(t==='f2l'&&f2lState.mode==='live')showF2LState();else if(t==='f2l'&&f2lState.mode==='guide'&&typeof fgShow==='function')fgShow();if(t==='cross')refreshCross();}
-function nextForTab(){({solve:()=>newScramble(),cross:()=>$('#crossNew').click(),f2l:()=>(f2lState.mode==='guide'?$('#fgNew'):f2lState.mode==='live'?$('#f2lNew'):$('#f2lRandomCase')).click(),ll:()=>$('#llNext').click(),ssolve:()=>newScramble(),ortega:()=>{const b=$('#twNextOrtega');if(b)b.click();},cll:()=>{const b=$('#twNextCll');if(b)b.click();},fsolve:()=>newScramble(),parity:()=>{const b=$('#fwNext');if(b)b.click();}}[curTab]||(()=>{}))();}
+function nextForTab(){({solve:()=>newScramble(),cross:()=>$('#crossNew').click(),f2l:()=>(f2lState.mode==='guide'?$('#fgNew'):f2lState.mode==='live'?$('#f2lNew'):$('#f2lRandomCase')).click(),ll:()=>$('#llNext').click(),fingers:()=>$('#ftNextDrill').click(),ssolve:()=>newScramble(),ortega:()=>{const b=$('#twNextOrtega');if(b)b.click();},cll:()=>{const b=$('#twNextCll');if(b)b.click();},fsolve:()=>newScramble(),parity:()=>{const b=$('#fwNext');if(b)b.click();}}[curTab]||(()=>{}))();}
 function hintForTab(){({cross:()=>$('#crossReveal').click(),f2l:()=>{if(f2lState.mode!=='guide')(f2lState.mode==='live'?$('#f2lReveal'):$('#f2lCaseReveal')).click();},ll:()=>$('#llHint').click(),ortega:()=>{const b=$('#twRevealOrtega');if(b)b.click();},cll:()=>{const b=$('#twRevealCll');if(b)b.click();},parity:()=>{const b=$('#fwReveal');if(b)b.click();}}[curTab]||(()=>{}))();}
 $('#autoNext').checked=store.get('autoNext',false);$('#autoNext').onchange=()=>store.set('autoNext',$('#autoNext').checked);
 // 15 s inspection (cw:insp, on by default): the box by the timer and the one in Settings are the same setting.
@@ -940,6 +944,8 @@ function helpHTML(){const k=t=>`<span class="kbd">${t}</span>`;const beg=timerHi
   const rows=[[k('←')+' '+k('→'),'one move back or forward'],[k('⇧')+' + arrows','five moves at a time'],[k('Home')+' '+k('End'),'the start, the end'],
     [k('space'),beg?'play, pause':'timer: hold, release to start · press to stop'],[k('P'),'play, pause'],[k('A'),'animation on or off'],[k('V'),'Isometric view or Player view'],[k('F'),'fullscreen on or off'],...(beg?[]:[[k('D'),'delete the last time'],[k('C'),'clear all times']]),
     [k('1')+'–'+k(String(railButtons().length)),'switch tab'],...(beg?[]:[[k('N'),'next scramble / case'],[k('H'),'reveal the answer']]),[k('?'),'this card'],['drag cube','orbit the view']];
+  // On the Fingers tab some keys are its own (js/fingers.js).
+  if(curTab==='fingers'&&!beg)rows.push([k('P'),'Fingers: play the hands, pause'],[k('V'),'Fingers: the next view of the hands'],[k('T'),'Fingers: see-through hands'],[k('G'),'Fingers: start the drill'],[k('space'),'Fingers: stop a running drill'],[k('M'),'Fingers: the metronome sound'],[k('N'),'Fingers: the next drill']);
   // The virtual cube's keys, in the layout of its Keys window: they come before the keys above.
   let vc='';if(typeof cubeSrc==='function'&&cubeSrc()==='screen'&&typeof vcubeLayout==='function'){const v=screenKeys(vcubeLayout()),ks=fs=>fs.map(f=>k(esc(v[f]))).join(' ');
     const vr=[[ks(['L','U','R','D'])+' · '+ks(['F','B']),'turn a face: left, up, right, down · front, back'],[ks(['M']),'turn the middle layer (M)'],[ks(['x','y','z']),'turn the whole cube (x, y, z)'],
@@ -974,6 +980,9 @@ function openSettings(open){if($('#setBg'))return;
     ${typeof crossDimPct==='function'?`<h3>Trainers</h3>
     <label class="setrow setrange" title="How bright the other pieces show while a trainer is on: Cross, F2L or OLL · PLL. 0% is black"><span>Other pieces</span><input type="range" id="setCrossDim" min="0" max="${CROSS_DIM_MAX}" step="1" value="${crossDimPct()}"><output id="setCrossDimOut">${crossDimPct()}%</output></label>
     <p class="muted">The cube shows the change as you move the slider. Make it lower to see only the cross edges and the centers. At 0% the other pieces are black.</p>`:''}
+    ${typeof ftGlove==='function'?`<h3>Fingers</h3>
+    <div class="setrow setcolors"><label title="The color of the gloves on the Fingers tab. The back of the hand has this color, and the palm a lighter one"><span>Gloves</span><input type="color" id="setGlove" value="${ftGlove().glove}"></label><label title="The color of the pad on each fingertip, and of the cuff"><span>Fingertips</span><input type="color" id="setTip" value="${ftGlove().tip}"></label><button type="button" class="small ghost" id="setGloveReset" title="Put the two colors back as they were at the start">Reset colors</button></div>
+    <p class="muted">The hands on the Fingers tab show the change as you pick. The finger that makes a move stays amber.</p>`:''}
     <h3>Color Blind Assist</h3>
     <label class="setrow" title="Put the letter of its color on each sticker: W white, Y yellow, R red, O orange, G green, B blue"><input type="checkbox" id="setCba"${store.get('cba',false)?' checked':''}> Show a letter on each sticker</label>
     <p class="muted">W white, Y yellow, R red, O orange, G green, B blue. A gray sticker has no letter.</p>
@@ -991,10 +1000,10 @@ function openSettings(open){if($('#setBg'))return;
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="setCancel" title="Close and keep the settings as they were">Cancel<span class="hk">Esc</span></button><button class="primary" id="setSave" title="Keep these settings and close">Save<span class="hk">Enter</span></button></div>
    <div class="appver" id="appVer">Twistwright ${esc(APP_VERSION)}</div>
   </div>`;
-  const dim0=typeof crossDimPct==='function'?crossDimPct():null;
-  const close=()=>{if(dim0!=null&&crossDimPct()!==dim0){store.set('crossDim',dim0);drawMain();}document.removeEventListener('keydown',keys,true);document.removeEventListener('keyup',keys,true);bg.remove();$('#settingsBtn').focus();};
-  const save=()=>{setAnim($('#setAnim').checked);if($('#setHidden').checked!==hiddenOn())setHidden($('#setHidden').checked);store.set('insp',$('#setInsp').checked);$('#inspChk').checked=$('#setInsp').checked;store.set('refNext',$('#setRefNext').checked);store.set('playPics',$('#setPlayPics').checked);setCba($('#setCba').checked);
-    store.set('trailDir',$('#setTrailRtl').checked?'rtl':'ltr');if(typeof cubeTabMovesDraw==='function')cubeTabMovesDraw();if(dim0!=null&&$('#setCrossDim')){const d=+$('#setCrossDim').value;close();store.set('crossDim',d);drawMain();return;}close();};
+  const dim0=typeof crossDimPct==='function'?crossDimPct():null,gl0=typeof ftGlove==='function'?ftGlove():null;
+  const close=()=>{if(dim0!=null&&crossDimPct()!==dim0){store.set('crossDim',dim0);drawMain();}if(gl0){const g=ftGlove();if(g.glove!==gl0.glove||g.tip!==gl0.tip)ftGloveSet(gl0);}document.removeEventListener('keydown',keys,true);document.removeEventListener('keyup',keys,true);bg.remove();$('#settingsBtn').focus();};
+  const save=()=>{const gNew=gl0&&$('#setGlove')?{glove:$('#setGlove').value,tip:$('#setTip').value}:null;setAnim($('#setAnim').checked);if($('#setHidden').checked!==hiddenOn())setHidden($('#setHidden').checked);store.set('insp',$('#setInsp').checked);$('#inspChk').checked=$('#setInsp').checked;store.set('refNext',$('#setRefNext').checked);store.set('playPics',$('#setPlayPics').checked);setCba($('#setCba').checked);
+    store.set('trailDir',$('#setTrailRtl').checked?'rtl':'ltr');if(typeof cubeTabMovesDraw==='function')cubeTabMovesDraw();const d=dim0!=null&&$('#setCrossDim')?+$('#setCrossDim').value:null;close();if(d!=null){store.set('crossDim',d);drawMain();}if(gNew)ftGloveSet(gNew);};
   const keys=e=>{if(e.key==='Tab')return;e.stopPropagation();if(e.type!=='keydown')return;
     // Enter in Your data belongs to its box and its buttons.
     if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('#setData'))){e.preventDefault();save();}};
@@ -1002,6 +1011,9 @@ function openSettings(open){if($('#setBg'))return;
   bg.addEventListener('click',e=>{if(e.target===bg)close();});
   $('#setCancel').onclick=close;$('#setSave').onclick=save;
   // Cross Trainer's level: the cube shows each move of the slider; Cancel puts it back.
+  // The gloves' colors: the hands show each pick; Cancel puts them back.
+  if(gl0&&$('#setGlove')){const pick=()=>ftGloveSet({glove:$('#setGlove').value,tip:$('#setTip').value});$('#setGlove').oninput=pick;$('#setTip').oninput=pick;
+    $('#setGloveReset').onclick=()=>{ftGloveSet(null);const g=ftGlove();$('#setGlove').value=g.glove;$('#setTip').value=g.tip;};}
   const cd=$('#setCrossDim');if(cd)cd.oninput=()=>{$('#setCrossDimOut').textContent=cd.value+'%';store.set('crossDim',+cd.value);drawMain();};
   // The Listen log: to the clipboard, or shown in the window where the clipboard is not allowed.
   const lb=$('#setListenLog');if(lb)lb.onclick=()=>{const t=listenLogText();const show=()=>{let ta=$('#setListenText');if(!ta){ta=document.createElement('textarea');ta.id='setListenText';ta.readOnly=true;ta.rows=6;ta.style.width='100%';lb.parentNode.after(ta);}ta.value=t;ta.select();};

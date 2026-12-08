@@ -48,7 +48,7 @@ h2{font-size:22px}h3{font-size:17px}
 p{margin:0 0 10px}
 /* section stickers: each section owns a color */
 [data-sec="solve"]{--sec:var(--sticker-O)}[data-sec="cross"]{--sec:var(--sticker-W)}[data-sec="f2l"]{--sec:var(--sticker-G)}
-[data-sec="ll"]{--sec:var(--sticker-Y)}[data-sec="lab"]{--sec:var(--sticker-B)}[data-sec="ref"]{--sec:var(--sticker-R)}
+[data-sec="ll"]{--sec:var(--sticker-Y)}[data-sec="fingers"]{--sec:var(--sticker-O)}[data-sec="lab"]{--sec:var(--sticker-B)}[data-sec="ref"]{--sec:var(--sticker-R)}
 .sec-sq{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--sec,var(--faint));flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .tab>.panel:first-child h2::before,#refMobile h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--sec);margin-right:10px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 /* layout */
@@ -1170,3 +1170,69 @@ body:not(.sv) .cubebox :is(#f2lOverGrp,#llOverGrp){bottom:152px}
 /* Cross Trainer's Overlay (js/crosstrain.js): one chip while Cross Trainer is on, the same light. In the
    stage view's action bar after the button; in the cube box over it, where F2L's style column sits */
 body:not([data-tab="cross"]) #crossOverGrp,body:not([data-method="cfop"]) #crossOverGrp{display:none!important}
+/* The Fingers tab (js/fingers.js, 1.88): the Hands button and its View chips on the cube, as the
+   trainers' on their tabs; the hands in the picture; the Tricks and Drill panels */
+body:not([data-tab="fingers"]) :is(#ftHandsBtn,#ftTrainer),body:not([data-method="cfop"]) :is(#ftHandsBtn,#ftTrainer),#ftTrainer[hidden]{display:none!important}
+body:not(.sv) #ftTrainer{display:contents}
+body:not(.sv) .cubebox #ftTrainer .f2lt-lab{display:none}
+body:not(.sv) .cubebox #ftClearGrp{left:auto;right:8px}
+body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint{left:50%;bottom:12px;transform:translateX(-50%)}
+body:not(.sv)[data-method="cfop"][data-tab="fingers"] .cubebox .draghint span{display:none}
+#cube .hl{stroke-linejoin:round}
+#cube.ftclear .hfront{opacity:.45}
+/* the stickers the fingertips touch: a ring and a wash over the whole sticker (.fttw, js/draw.js) in the fingertips' color; the one the driving finger pushes, in the accent */
+#cube .ftt{stroke:var(--ft-tip,#40d6ce);stroke-width:3;stroke-opacity:.95}
+#cube .ftd{stroke:var(--accent);stroke-width:3.2;stroke-opacity:1}
+#cube .fttw{fill:var(--ft-tip,#40d6ce);fill-opacity:.4;stroke:none;pointer-events:none}
+#cube .ftdw{fill:var(--accent);fill-opacity:.5;stroke:none;pointer-events:none}
+#cube .harr line{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+#cube .harr polygon{fill:var(--accent);stroke:var(--bg);stroke-width:1;stroke-linejoin:round}
+.ft-now{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rb);background:var(--panel2);display:flex;flex-direction:column;gap:6px}
+.ft-now h3{margin:0}.ft-now p{margin:0}
+.ft-moves{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch}
+.ft-tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:38px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;line-height:1.15}
+button.ft-tile{cursor:pointer}button.ft-tile:hover{border-color:var(--accent)}
+.ft-tile b{font-family:var(--mono);font-size:15px;font-weight:600}
+.ft-tile span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ft-tile.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ft-tile.rg{border-style:dashed;background:transparent}.ft-tile.rg b{color:var(--muted)}
+.ft-say{min-height:2.7em;font-size:14px}
+.ft-legend{margin:0}
+.ft-nextup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ft-grp{border-top:1px solid var(--line);padding:6px 0}
+.ft-grp>summary{cursor:pointer;font-weight:600;padding:2px 0}
+.ft-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 0 3px 12px;border-radius:8px}
+.ft-row.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ft-pick{justify-self:start;border:0;background:transparent;color:var(--text);font:inherit;padding:4px 6px;border-radius:6px;cursor:pointer;text-align:left}
+.ft-pick:hover{color:var(--accent)}
+.ft-tag{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ft-err{color:var(--bad,#c33);min-height:1.2em;margin:4px 0 0}
+.ft-run{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rb);background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.ft-run[data-state="running"],.ft-run[data-state="countin"]{border-color:var(--accent)}
+.ft-clock{font-size:34px;font-weight:500;letter-spacing:-.02em;min-height:1.2em;font-variant-numeric:tabular-nums}
+.ft-clock:empty,.ft-runsay:empty{display:none}
+.ft-runsay{margin:0}
+.ft-beats{display:flex;gap:8px}.ft-beats[hidden]{display:none}
+.ft-beats i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.ft-beats i.on{background:var(--accent);border-color:var(--accent)}
+.ft-bpm{gap:6px}.ft-bpm[hidden]{display:none}
+.ft-src{margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ft-stats{display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--muted);text-align:center;margin:6px 0}
+.ft-stats b{display:block;font-family:var(--mono);font-size:15px;color:var(--text);font-weight:500}
+.ft-times{display:flex;flex-wrap:wrap;gap:4px 10px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.ft-times .best{color:var(--good)}
+.ft-seg{display:none}
+@media (max-width:760px){
+  .ft-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .ft-seg button{border:0;border-radius:0;background:transparent;padding:7px 16px;font:inherit}
+  .ft-seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+  #tab-fingers[data-ftsheet="tricks"] #ftDrill,#tab-fingers[data-ftsheet="drill"] #ftTricks{display:none}
+}
+body.fthands :is(#viewBtn,#tiltBtn){display:none!important}
+.hmir{fill:var(--bg,#111);stroke:var(--line,#444);stroke-width:1}
+/* Settings > Fingers: the gloves' two colors */
+.modal.settings .setcolors{gap:16px;flex-wrap:wrap;cursor:default}.modal.settings .setcolors label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.modal.settings .setcolors input[type=color]{width:40px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.modal.settings .setcolors+p{margin-left:0}
+#tab-fingers [hidden]{display:none!important}
+.ft-src{display:block}.ft-src button{margin-left:6px}

@@ -86,7 +86,7 @@ function cubePolys(facelets,opts={}){
   const lift=opts.lift&&opts.lift.t>0&&n===3&&!(opts.move&&opts.t)?opts.lift:null;
   const cubieOf=idx=>{const g=FACE_GEOM[Math.floor(idx/9)],p=idx%9;return [0,1,2].map(t=>g.n[t]+g.r[t]*(p%3-1)+g.d[t]*(Math.floor(p/3)-1));};
   const lifted=new Map();if(lift)for(const i of lift.set)lifted.set(cubieOf(i).join(),[]);
-  if(opts.hidden)polys.push(...hiddenFacePolys(facelets,{n,cam,proj,color,body,fade:opts.fade,to54,dist:opts.hiddenDist,flat:opts.hiddenFlat,labels:!opts.color||opts.labels,move:opts.move,t:opts.t,lift,lifted}));
+  if(opts.hidden)polys.push(...hiddenFacePolys(facelets,{n,cam,proj,color,body,fade:opts.fade,to54,dist:opts.hiddenDist,flat:opts.hiddenFlat,min:opts.hiddenMin,axes:opts.hiddenAx,rot:M,labels:!opts.color||opts.labels,move:opts.move,t:opts.t,lift,lifted,cls:opts.cls}));
   for(const sl of slabs){
     // the slab's box, and the turn it has made
     const lo=[-1.5,-1.5,-1.5],hi=[1.5,1.5,1.5];lo[k]=layerAt(sl.lo)-hs;hi[k]=layerAt(sl.hi)+hs; // layers are counted along the axis, so the sign of nv does not matter here
@@ -172,7 +172,7 @@ function clipConvex(poly,hull){let out=poly;
 // With a lift (cubePolys passes `lifted`, its pieces by place), a lifted piece's stickers on a mirror
 // move as the piece does, the height cut to `flat` as above, with the same glow behind them; the
 // other stickers dim as on the cube. So a piece that the cube hides still lights in its mirror.
-function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,labels,move,t,lift,lifted}){
+function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,min,axes,rot,labels,move,t,lift,lifted,cls}){
   const hs=1.5/n,D=1.5+(dist??2.4),k=flat??0.35,h=0.88*hs,out=[];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   // the turn: the axis, the angle, and whether a cubie at c (counted from the negative end) moves
@@ -183,10 +183,12 @@ function hiddenFacePolys(facelets,{n,cam,proj,color,body,fade,to54,dist,flat,lab
     return {g,cubie:[0,1,2].map(q=>g.n[q]*(1.5-hs)+g.r[q]*cu+g.d[q]*cv),
       corners:[[cu-h,cv-h],[cu+h,cv-h],[cu+h,cv+h],[cu-h,cv+h]].map(([u,v])=>[0,1,2].map(q=>g.n[q]*1.5+g.r[q]*u+g.d[q]*v))};};
   const poly=(pts,idx,op)=>{const i54=to54(idx),p={pts:pts.map(proj),fill:color(facelets[idx],i54),stroke:body,faded:!!(fade&&!fade.has(i54)),op,idx:i54,hint:true};
-    if(labels)p.ci=facelets[idx];return p;};
+    if(labels)p.ci=facelets[idx];if(cls){const k=cls(i54);if(k)p.cls=k;}return p;};
   // a point on or near the cube to its place on the mirror of face m: out by D, its height above the face cut to k
   const onMirror=(p,m)=>{const w=dot(p,m);return [0,1,2].map(q=>p[q]+m[q]*(D-w+k*(w-1.5)));};
-  const mirrors=[];for(let f=0;f<6;f++)if(cam(FACE_GEOM[f].n)[2]<=-0.02)mirrors.push(f);
+  // axes: only the faces that look along these axes of the picture (0 left and right, 1 up and down, 2 front and back), whatever the hold
+  const camAx=nv=>{const w=rot?[0,1,2].map(i=>rot[i][0]*nv[0]+rot[i][1]*nv[1]+rot[i][2]*nv[2]):nv;return [0,1,2].reduce((a,i)=>Math.abs(w[i])>Math.abs(w[a])?i:a,0);};
+  const mirrors=[];for(let f=0;f<6;f++){const q=cam(FACE_GEOM[f].n);if(q[2]<=-0.02&&(!min||Math.hypot(q[0],q[1])>=min)&&(!axes||axes.includes(camAx(FACE_GEOM[f].n))))mirrors.push(f);} // min: no mirror for a face that looks nearly straight away (it would sit behind the cube)
   // a lifted piece's move out from the cube, as liftPolys moves it
   const L=lift&&lifted&&lifted.size?lift:null,ld=L?(L.d??0.55)*L.t:0,glow=[];
   const liftOf=c=>{if(!L||!lifted.has(c.map(Math.round).join()))return null;const len=Math.hypot(...c);return L.dir?L.dir.map(x=>x*ld):c.map(x=>x*ld/len);};
@@ -217,6 +219,7 @@ function faceletPt(idx,opts={}){const g=FACE_GEOM[Math.floor(idx/9)],p=idx%9,i=M
   const q=rot3([0,1,2].map(t=>g.n[t]*1.5+g.r[t]*(j-1)+g.d[t]*(i-1)),yaw,pitch);return [cx+q[0]*S,cy-q[1]*S];}
 function faceFacing(f,opts={}){return rot3(FACE_GEOM[f].n,opts.yaw??-32,opts.pitch??28)[2];}
 // A polygon with a `cut` (a part of it hidden, see liftPolys) is a path with that part as a hole.
+// A sticker with a class that starts with "ft" (a fingertip touches it, js/fingers.js) gets a second shape over it, of the class with a "w" after it: a wash of color over the whole sticker.
 function polysSVG(polys){const g=polys.find(p=>p.glow);
   const shape=(p,pre,rest)=>p.cut?`<path${pre} d="${[p.pts,p.cut].map(P=>'M'+P.map(q=>q.map(v=>v.toFixed(2)).join(',')).join('L')+'Z').join('')}" fill-rule="evenodd"${rest}/>`:
     `<polygon${pre} points="${p.pts.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' ')}"${rest}/>`;
@@ -224,6 +227,7 @@ function polysSVG(polys){const g=polys.find(p=>p.glow);
   shape(p,'',` fill="${p.fill}" filter="url(#cwLiftGlow)" opacity="${p.glow}"`):
   (p.dim!=null?shape(p,p.cls&&!p.dim?` class="${p.cls}"`:'',` fill="#000"${p.op?` opacity="${p.op}"`:''}`):'')+
   (p.dim===0?'':shape(p,p.cls?` class="${p.cls}"`:'',` fill="${p.fill}"${p.faded||p.op?` opacity="${polyOp(p)}"`:''}${p.stroke?` stroke="${p.stroke}" stroke-width="0.6" stroke-linejoin="round"`:''}`)+
+  (p.cls&&p.cls.startsWith('ft')?shape(p,` class="${p.cls}w"`,''):'')+
   (p.ci!=null?polyLabel(p):''))).join('');}
 // How much of a sticker shows: a faded one 0.22, or its dim over black; a dimmed or mirrored one less.
 function polyOp(p){return +((p.faded?p.dim??0.22:1)*(p.op||1)).toFixed(3);}
