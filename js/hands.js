@@ -290,7 +290,10 @@ function handsSVG(hands,o){const cam=o.cam,S=o.scale,cx=o.cx,cy=o.cy,lw=o.lw??1.
       for(let i=0;i<3;i++){sd[i]=nrm(V.sub(d.pts[i+1],d.pts[i]));dr[i]=nrm(V.cross(sd[i],ax));}
       const bc=glTone(GT.back,st,zt,'back');
       for(let i=i0;i<3;i++){const q=[];arc(d.pts[i],d.r[i],dr[i],ax,BACK_SPAN,q);arc(d.pts[i+1],d.r[i+1],dr[i],ax,BACK_SPAN,q);put(D,hullPath(q),bc);}
-      for(let i=i0;i<=3;i++){const q=[],p0=i===0?back:i===i0?dr[i]:dr[i-1],p1=i===3?sd[2]:dr[i];for(let k=0;k<=4;k++)arc(d.pts[i],d.r[i],mixn(p0,p1,k/4*(i===3?0.8:1)),ax,BACK_SPAN,q);
+      // beside the fingertip's pad the back comes round to the pad's edge, so no sliver of the palm's color lies between the two
+      const TS=ALL?BACK_SPAN:180-CAP.span;
+      if(!ALL){const q=[],A=V.lerp(d.pts[2],d.pts[3],CAP.from),ra=d.r[2]+(d.r[3]-d.r[2])*CAP.from;arc(A,ra,dr[2],ax,TS,q);arc(d.pts[3],d.r[3],dr[2],ax,TS,q);put(D,hullPath(q),bc);}
+      for(let i=i0;i<=3;i++){const q=[],p0=i===0?back:i===i0?dr[i]:dr[i-1],p1=i===3?sd[2]:dr[i];for(let k=0;k<=4;k++)arc(d.pts[i],d.r[i],mixn(p0,p1,k/4*(i===3?0.8:1)),ax,i===3?TS:BACK_SPAN,q);
         if(name==='thumb'&&i===i0)for(let k=1;k<=4;k++)arc(d.pts[i],d.r[i],mixn(dr[i],V.mul(sd[i],-1),k/4),ax,BACK_SPAN,q);put(D,hullPath(q),bc);}
       // a seam across the back at each joint
       if(!ALL)for(let i=Math.max(1,i0);i<3;i++){if(i===i0&&name!=='thumb')continue;const dk=mixn(dr[i-1],dr[i],0.5);if(camD(dk)[2]>=-0.3)seam(D,arc(d.pts[i],d.r[i],dk,ax,BACK_SPAN-6,[]),0.75);}
